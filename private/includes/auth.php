@@ -1,7 +1,5 @@
 <?php
-require_once PRIVATE_PATH . '/src/Auth/LocalAuthProvider.php';
-require_once PRIVATE_PATH . '/src/Auth/OAuthProvider.php';
-
+// No need to require the Auth classes as they'll be autoloaded by Composer
 use DarujMi\Auth\LocalAuthProvider;
 use DarujMi\Auth\OAuthProvider;
 
