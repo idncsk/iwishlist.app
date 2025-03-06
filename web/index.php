@@ -85,9 +85,9 @@ $flash = getFlashMessage();
                                     <strong>Expires:</strong> <?= date('d.m.Y H:i', strtotime($list['expiration_date'])) ?>
                                 </p>
                                 <footer>
-                                    <a href="/wishlist/view.php?code=<?= $list['short_url'] ?>" role="button" class="secondary">View</a>
-                                    <a href="/wishlist/edit/<?= $list['id'] ?>" role="button" class="secondary outline">Edit</a>
-                                    <a href="/wishlist/delete.php?id=<?= $list['id'] ?>" role="button" class="contrast outline" onclick="return confirm('Are you sure you want to delete this wishlist?')">Delete</a>
+                                    <a href="/w/<?= $list['short_url'] ?>" role="button" class="button button-secondary">View</a>
+                                    <a href="/wishlists/<?= $list['id'] ?>/edit" role="button" class="button button-outline">Edit</a>
+                                    <a href="/wishlists/<?= $list['id'] ?>/delete" role="button" class="button button-destructive" onclick="return confirm('Are you sure you want to delete this wishlist?')">Delete</a>
                                 </footer>
                             </article>
                         <?php endforeach; ?>

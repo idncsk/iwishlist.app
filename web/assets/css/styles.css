@@ -246,3 +246,121 @@ input:focus, select:focus, textarea:focus {
     border-radius: 0.5rem;
     box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
 }
+
+/* Additional styles for the wishlist edit page */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.wishlist-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.wishlist-card {
+    margin-bottom: 2rem;
+}
+
+.wishlist-header {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid hsl(var(--border));
+    padding-bottom: 1rem;
+}
+
+.wishlist-meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius);
+    font-weight: 500;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.badge-public {
+    background-color: hsl(142.1 76.2% 36.3% / 0.2);
+    color: hsl(142.1 76.2% 36.3%);
+}
+
+.badge-protected {
+    background-color: hsl(48 96% 53% / 0.2);
+    color: hsl(48 96% 53% / 0.9);
+}
+
+.badge-private {
+    background-color: hsl(var(--destructive) / 0.2);
+    color: hsl(var(--destructive));
+}
+
+.wishlist-share {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid hsl(var(--border));
+}
+
+.share-input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.share-url {
+    flex: 1;
+}
+
+.share-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.items-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.button-circle {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.add-item-form-container {
+    margin-bottom: 1.5rem;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.wishlist-items {
+    margin-bottom: 1.5rem;
+}
+
+.wishlist-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid hsl(var(--border));
+}
+
+.text-muted {
+    color: hsl(var(--muted-foreground));
+}

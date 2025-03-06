@@ -178,30 +178,52 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Helper function to create a new item element
-    function createItemElement(item) {
+    // Toggle add item form
+    const addItemToggle = document.getElementById('add-item-toggle');
+    const addItemFormContainer = document.getElementById('add-item-form-container');
+    const cancelAddItem = document.getElementById('cancel-add-item');
+
+    if (addItemToggle && addItemFormContainer) {
+        addItemToggle.addEventListener('click', function() {
+            addItemFormContainer.style.display = 'block';
+            document.getElementById('item_name').focus();
+        });
+
+        if (cancelAddItem) {
+            cancelAddItem.addEventListener('click', function() {
+                addItemFormContainer.style.display = 'none';
+                document.getElementById('item_name').value = '';
+                document.getElementById('item_description').value = '';
+            });
+        }
+    }
+
+    // Update createItemElement function to match the new UI
+    window.createItemElement = function(item) {
         const article = document.createElement('article');
         article.className = 'wishlist-item';
         article.dataset.itemId = item.id;
 
         const title = document.createElement('h3');
+        title.className = 'item-title';
         title.textContent = item.name;
         article.appendChild(title);
 
         if (item.description) {
             const description = document.createElement('p');
+            description.className = 'item-description';
             description.textContent = item.description;
             article.appendChild(description);
         }
 
         const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'delete-item-btn';
+        deleteBtn.className = 'button button-destructive delete-item-btn';
         deleteBtn.dataset.itemId = item.id;
         deleteBtn.textContent = 'Delete';
         article.appendChild(deleteBtn);
 
         return article;
-    }
+    };
 
     // Theme toggle functionality
     const themeToggle = document.getElementById('theme-toggle');

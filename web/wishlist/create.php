@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($wishlistId) {
             setFlashMessage('success', 'Wishlist created successfully');
-            redirect('/wishlist/edit/' . $wishlistId);
+            redirect('/wishlists/' . $wishlistId . '/edit');
         } else {
             $errors['create'] = 'Failed to create wishlist';
         }

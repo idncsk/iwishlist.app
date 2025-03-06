@@ -12,11 +12,11 @@ RewriteCond %{REQUEST_FILENAME} !-d
 # Wishlist view: /w/[code]
 RewriteRule ^w/([a-zA-Z0-9]+)$ wishlist/view.php?code=$1 [L,QSA]
 
-# Wishlist edit: /wishlist/edit/[id]
-RewriteRule ^wishlist/edit/([0-9]+)$ wishlist/edit.php?id=$1 [L,QSA]
-
-# Wishlist delete: /wishlist/delete/[id]
-RewriteRule ^wishlist/delete/([0-9]+)$ wishlist/delete.php?id=$1 [L,QSA]
+# Wishlists routes
+RewriteRule ^wishlists/([0-9]+)$ wishlist/view.php?id=$1 [L,QSA]
+RewriteRule ^wishlists/([0-9]+)/edit$ wishlist/edit.php?id=$1 [L,QSA]
+RewriteRule ^wishlists/([0-9]+)/delete$ wishlist/delete.php?id=$1 [L,QSA]
+RewriteRule ^wishlists/create$ wishlist/create.php [L,QSA]
 
 # Handle 404 errors
 ErrorDocument 404 /error.php?code=404
