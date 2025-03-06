@@ -255,20 +255,20 @@ $flash = getFlashMessage();
                     <?php endif; ?>
 
                     <!-- Add new item form -->
-                    <form id="add-item-form" method="POST">
+                    <form id="add-item-form" method="POST" class="item-form">
                         <input type="hidden" name="wishlist_id" value="<?= $wishlist['id'] ?>">
 
-                        <label for="item_name">
-                            Item Name *
-                            <input type="text" id="item_name" name="item_name" placeholder="e.g., Book about electrical engineering" required>
-                        </label>
+                        <div class="form-group">
+                            <label for="item_name" class="label">Item Name *</label>
+                            <input type="text" id="item_name" name="item_name" class="input" placeholder="e.g., Book about electrical engineering" required>
+                        </div>
 
-                        <label for="item_description">
-                            Item Description (optional)
-                            <textarea id="item_description" name="item_description" placeholder="Add details about this item"></textarea>
-                        </label>
+                        <div class="form-group">
+                            <label for="item_description" class="label">Item Description (optional)</label>
+                            <textarea id="item_description" name="item_description" class="input" placeholder="Add details about this item"></textarea>
+                        </div>
 
-                        <button type="submit">Add Item</button>
+                        <button type="submit" class="button button-primary">Add Item</button>
                     </form>
 
                     <?php if (isset($errors['delete_item'])): ?>
@@ -280,20 +280,20 @@ $flash = getFlashMessage();
                     <!-- List of items -->
                     <div id="items-list" class="wishlist-items">
                         <?php if (empty($items)): ?>
-                            <p id="no-items-message">You haven't added any items to this wishlist yet.</p>
+                            <p id="no-items-message" class="text-muted">You haven't added any items to this wishlist yet.</p>
                         <?php else: ?>
                             <?php foreach ($items as $item): ?>
                                 <article class="wishlist-item <?= $item['picked_by'] ? 'picked' : '' ?>" data-item-id="<?= $item['id'] ?>">
-                                    <h3><?= htmlspecialchars($item['name']) ?></h3>
+                                    <h3 class="item-title"><?= htmlspecialchars($item['name']) ?></h3>
 
                                     <?php if ($item['description']): ?>
-                                        <p><?= nl2br(htmlspecialchars($item['description'])) ?></p>
+                                        <p class="item-description"><?= nl2br(htmlspecialchars($item['description'])) ?></p>
                                     <?php endif; ?>
 
                                     <?php if ($item['picked_by']): ?>
-                                        <p><em>This item has been picked by someone</em></p>
+                                        <p class="item-picked"><em>This item has been picked by someone</em></p>
                                     <?php else: ?>
-                                        <button class="delete-item-btn" data-item-id="<?= $item['id'] ?>">Delete</button>
+                                        <button class="button button-destructive delete-item-btn" data-item-id="<?= $item['id'] ?>">Delete</button>
                                     <?php endif; ?>
                                 </article>
                             <?php endforeach; ?>

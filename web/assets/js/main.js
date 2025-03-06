@@ -203,20 +203,57 @@ document.addEventListener('DOMContentLoaded', function() {
         return article;
     }
 
-    // Helper function to show notifications
-    function showNotification(message, type) {
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('theme-toggle');
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+
+            // Save preference to localStorage
+            const isDarkMode = document.body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDarkMode ? 'true' : 'false');
+        });
+
+        // Check for saved theme preference
+        const savedTheme = localStorage.getItem('darkMode');
+        if (savedTheme === 'true') {
+            document.body.classList.add('dark');
+        }
+    }
+
+    // Enhanced notification system
+    function showNotification(message, type = 'default', duration = 3000) {
         const notification = document.createElement('div');
         notification.className = `notification ${type}`;
-        notification.textContent = message;
 
+        const content = document.createElement('div');
+        content.className = 'notification-content';
+        content.textContent = message;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'notification-close';
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', () => {
+            notification.style.opacity = '0';
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        });
+
+        notification.appendChild(content);
+        notification.appendChild(closeBtn);
         document.body.appendChild(notification);
 
-        // Auto-remove after 3 seconds
+        // Auto-remove after duration
         setTimeout(() => {
             notification.style.opacity = '0';
             setTimeout(() => {
                 notification.remove();
             }, 300);
-        }, 3000);
+        }, duration);
     }
+
+    // Make the showNotification function globally available
+    window.showNotification = showNotification;
 });
