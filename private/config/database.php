@@ -1,9 +1,11 @@
 <?php
 // Database configuration
-define('DB_HOST', 'localhost');
-define('DB_USER', 'darujmi_user');
-define('DB_PASS', 'your_secure_password'); // Change this to a secure password
-define('DB_NAME', 'darujmi_db');
+return [
+    'host' => 'localhost',
+    'dbname' => 'darujmi',
+    'username' => 'darujmi_user',
+    'password' => 'your_secure_password'
+];
 
 // Create database connection
 try {

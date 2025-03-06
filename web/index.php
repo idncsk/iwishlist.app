@@ -86,7 +86,7 @@ $flash = getFlashMessage();
                                 </p>
                                 <footer>
                                     <a href="/wishlist/view.php?code=<?= $list['short_url'] ?>" role="button" class="secondary">View</a>
-                                    <a href="/wishlist/edit.php?id=<?= $list['id'] ?>" role="button" class="secondary outline">Edit</a>
+                                    <a href="/wishlist/edit/<?= $list['id'] ?>" role="button" class="secondary outline">Edit</a>
                                     <a href="/wishlist/delete.php?id=<?= $list['id'] ?>" role="button" class="contrast outline" onclick="return confirm('Are you sure you want to delete this wishlist?')">Delete</a>
                                 </footer>
                             </article>

@@ -255,15 +255,12 @@ $flash = getFlashMessage();
                     <?php endif; ?>
 
                     <!-- Add new item form -->
-                    <form method="POST">
-                        <input type="hidden" name="add_item" value="1">
+                    <form id="add-item-form" method="POST">
+                        <input type="hidden" name="wishlist_id" value="<?= $wishlist['id'] ?>">
 
                         <label for="item_name">
                             Item Name *
                             <input type="text" id="item_name" name="item_name" placeholder="e.g., Book about electrical engineering" required>
-                            <?php if (isset($errors['item_name'])): ?>
-                                <small class="error"><?= $errors['item_name'] ?></small>
-                            <?php endif; ?>
                         </label>
 
                         <label for="item_description">
@@ -281,12 +278,12 @@ $flash = getFlashMessage();
                     <?php endif; ?>
 
                     <!-- List of items -->
-                    <?php if (empty($items)): ?>
-                        <p>You haven't added any items to this wishlist yet.</p>
-                    <?php else: ?>
-                        <div class="wishlist-items">
+                    <div id="items-list" class="wishlist-items">
+                        <?php if (empty($items)): ?>
+                            <p id="no-items-message">You haven't added any items to this wishlist yet.</p>
+                        <?php else: ?>
                             <?php foreach ($items as $item): ?>
-                                <article class="<?= $item['picked_by'] ? 'picked' : '' ?>">
+                                <article class="wishlist-item <?= $item['picked_by'] ? 'picked' : '' ?>" data-item-id="<?= $item['id'] ?>">
                                     <h3><?= htmlspecialchars($item['name']) ?></h3>
 
                                     <?php if ($item['description']): ?>
@@ -296,16 +293,12 @@ $flash = getFlashMessage();
                                     <?php if ($item['picked_by']): ?>
                                         <p><em>This item has been picked by someone</em></p>
                                     <?php else: ?>
-                                        <form method="POST" onsubmit="return confirm('Are you sure you want to delete this item?');">
-                                            <input type="hidden" name="delete_item" value="1">
-                                            <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
-                                            <button type="submit" class="contrast outline">Delete Item</button>
-                                        </form>
+                                        <button class="delete-item-btn" data-item-id="<?= $item['id'] ?>">Delete</button>
                                     <?php endif; ?>
                                 </article>
                             <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
+                        <?php endif; ?>
+                    </div>
                 </article>
             </div>
         </div>

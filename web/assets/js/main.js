@@ -103,4 +103,120 @@ document.addEventListener('DOMContentLoaded', function() {
 
         element.parentNode.insertBefore(errorDiv, element.nextSibling);
     }
+
+    // Item management with AJAX
+    const itemForm = document.getElementById('add-item-form');
+    const itemsList = document.getElementById('items-list');
+
+    if (itemForm && itemsList) {
+        // Handle item addition via AJAX
+        itemForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(itemForm);
+            const wishlistId = formData.get('wishlist_id');
+
+            fetch('/api/items/add', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Add the new item to the list without page reload
+                    const newItem = createItemElement(data.item);
+                    itemsList.appendChild(newItem);
+
+                    // Clear the form
+                    document.getElementById('item_name').value = '';
+                    document.getElementById('item_description').value = '';
+
+                    // Show success message
+                    showNotification('Item added successfully', 'success');
+                } else {
+                    showNotification(data.message || 'Failed to add item', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('An error occurred', 'error');
+            });
+        });
+
+        // Handle item deletion via event delegation
+        itemsList.addEventListener('click', function(e) {
+            if (e.target.classList.contains('delete-item-btn')) {
+                e.preventDefault();
+
+                if (confirm('Are you sure you want to delete this item?')) {
+                    const itemId = e.target.dataset.itemId;
+                    const itemElement = e.target.closest('.wishlist-item');
+
+                    fetch(`/api/items/delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `item_id=${itemId}`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Remove the item from the DOM
+                            itemElement.remove();
+                            showNotification('Item deleted successfully', 'success');
+                        } else {
+                            showNotification(data.message || 'Failed to delete item', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('An error occurred', 'error');
+                    });
+                }
+            }
+        });
+    }
+
+    // Helper function to create a new item element
+    function createItemElement(item) {
+        const article = document.createElement('article');
+        article.className = 'wishlist-item';
+        article.dataset.itemId = item.id;
+
+        const title = document.createElement('h3');
+        title.textContent = item.name;
+        article.appendChild(title);
+
+        if (item.description) {
+            const description = document.createElement('p');
+            description.textContent = item.description;
+            article.appendChild(description);
+        }
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-item-btn';
+        deleteBtn.dataset.itemId = item.id;
+        deleteBtn.textContent = 'Delete';
+        article.appendChild(deleteBtn);
+
+        return article;
+    }
+
+    // Helper function to show notifications
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+
+        document.body.appendChild(notification);
+
+        // Auto-remove after 3 seconds
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        }, 3000);
+    }
 });
