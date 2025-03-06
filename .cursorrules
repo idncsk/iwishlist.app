@@ -20,12 +20,12 @@
 
 # Project Use-case
 
-Lets say xmas is knocking on the door, visits to family and friends already scheduled and time for the inavoidable - thiking about what to buy as gift for them - getting shorter
+Lets say xmas is knocking on the door, visits to family and friends already scheduled and time for the inavoidable - thinking about what to buy as gift for them - getting shorter
 - darujmi.sk should be a simple solution for that struggle
 - Our test user John Doe registers to darujmi.sk, 
   - the only thing he needs is a valid email address and a password or
-  - a google or facebook or twitter account for oath logins(we only need his email address internally)
-- He creates a new wish list by entering a (mandatory) wishlist name and a (mandatory) expiration date + time(lets say 24.12.2024)
+  - a google or facebook or twitter/X account for oauth logins(we only need his email address internally)
+- He creates a new wish list by entering a (mandatory) wishlist name and a (mandatory) expiration date + time(lets say 24.12.2025)
 - Optionally, he can add  a max 256 char description and set the list access level
   - the following access controls should be implemented:
     - public (default, all with the link can read, only logged-in users can select an item)
@@ -38,10 +38,9 @@ Lets say xmas is knocking on the door, visits to family and friends already sche
   - new bike LED light
   - .. 10-15 additional items
 - Creating a list will create a easily typeable random url - for example darujmi.sk/c2a9b1 
-- This url he can then be shared via email, facebook, twitter - buttons should be under each list
-- A loggend-in user can take ownership of an item  
+- This url can then be shared via email, facebook, twitter - buttons should be under each list
+- A logged-in user can take ownership of a single item from the list
   - no information about who picked what is ever shared with the list creator
-  - one user can only take ownership of one item from the list
 - Item that was already picked by someone is marked accordingly (greyed-out for example) and is not selectable by other users
 - Wish list will automatically set its status to "done" once expired, wishlitst controlls: 
   - Create
@@ -52,8 +51,8 @@ Lets say xmas is knocking on the door, visits to family and friends already sche
 
 # Optional? features
 
--  We could store a history what items were picked for what list for each user account
--  We could keep a history of all wish lists
+- We could store a history what items were picked for what user/list for each user account
+- We could keep a history of all wish lists
 
 # App internals
 
