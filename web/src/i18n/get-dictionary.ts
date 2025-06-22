@@ -103,9 +103,37 @@ export interface Dictionary {
     item: string
     expiresAt: string
     createdAt: string
+    updatedAt: string
     status: string
     accessLevel: string
     shareUrl: string
+    claimed: string
+    unclaimed: string
+    claimedBy: string
+    claimedAt: string
+    totalItems: string
+    claimedItems: string
+    availableItems: string
+    progress: string
+    link: string
+    notes: string
+    addItem: string
+    editItem: string
+    deleteItem: string
+    claimItem: string
+    unclaimItem: string
+    viewDetails: string
+    editWishlist: string
+    deleteWishlist: string
+    shareWishlist: string
+    duplicateWishlist: string
+    closeWishlist: string
+    reopenWishlist: string
+    wishlistClosed: string
+    wishlistExpired: string
+    noItems: string
+    addFirstItem: string
+    itemDetails: string
     priority: {
       mustHave: string
       niceToHave: string
@@ -120,6 +148,21 @@ export interface Dictionary {
       active: string
       fulfilled: string
       canceled: string
+      expired: string
+    }
+    messages: {
+      itemClaimed: string
+      itemUnclaimed: string
+      wishlistCreated: string
+      wishlistUpdated: string
+      wishlistDeleted: string
+      linkCopied: string
+      confirmDelete: string
+      confirmDeleteItem: string
+      confirmClose: string
+      passwordRequired: string
+      invalidPassword: string
+      loginRequired: string
     }
   }
 
