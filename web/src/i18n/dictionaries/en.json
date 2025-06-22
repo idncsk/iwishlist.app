@@ -1,0 +1,134 @@
+{
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "wishlists": "Wishlists",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "profile": "Profile"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "signInToAccount": "Sign in to your account",
+    "createNewAccount": "create a new account",
+    "or": "Or",
+    "orContinueWith": "Or continue with",
+    "google": "Google",
+    "facebook": "Facebook",
+    "email": "Email",
+    "emailAddress": "Email address",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "signingIn": "Signing in...",
+    "signingUp": "Signing up...",
+    "backToHome": "← Back to home",
+    "invalidCredentials": "Invalid email or password",
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "accountCreated": "Account created successfully",
+    "welcome": "Welcome"
+  },
+  "home": {
+    "hero": {
+      "title": "Share your dream gifts",
+      "subtitle": "Create and share gift wishlists with friends and family. Let them know exactly what you'd love to receive, and avoid duplicate or unwanted presents.",
+      "getStarted": "Get started"
+    },
+    "features": {
+      "title": "Features",
+      "subtitle": "Everything you need for perfect gifting",
+      "description": "Simple, secure, and delightful. Our platform makes gift-giving stress-free for everyone.",
+      "easyCreation": {
+        "title": "Easy Wishlist Creation",
+        "description": "Create beautiful wishlists in minutes. Add items with descriptions, priorities, and reference links."
+      },
+      "simpleSharing": {
+        "title": "Simple Sharing",
+        "description": "Share your lists with a simple link. Your friends can view and claim items anonymously."
+      },
+      "privacyProtected": {
+        "title": "Privacy Protected",
+        "description": "Anonymous gift claiming means you won't know who's getting what until the big day."
+      },
+      "noSurprises": {
+        "title": "No Surprises Ruined",
+        "description": "Avoid duplicate gifts and ensure everyone gets something they truly want."
+      }
+    },
+    "footer": {
+      "madeWith": "Made with ❤️ for better gift-giving",
+      "copyright": "© 2024 darujmi.sk. All rights reserved."
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome",
+    "stats": {
+      "activeLists": "Active Lists",
+      "totalItems": "Total Items",
+      "fulfilled": "Fulfilled",
+      "totalLists": "Total Lists"
+    },
+    "sections": {
+      "activeWishlists": "Active Wishlists",
+      "fulfilledWishlists": "Fulfilled Wishlists",
+      "canceledWishlists": "Canceled Wishlists"
+    },
+    "actions": {
+      "createWishlist": "Create Wishlist",
+      "createFirstWishlist": "Create your first wishlist"
+    },
+    "empty": {
+      "title": "No active wishlists",
+      "description": "Get started by creating your first wishlist. Share it with friends and family so they know exactly what you'd love to receive."
+    }
+  },
+  "wishlist": {
+    "name": "Name",
+    "description": "Description",
+    "items": "items",
+    "item": "item",
+    "expiresAt": "Expires",
+    "createdAt": "Created",
+    "status": "Status",
+    "accessLevel": "Access Level",
+    "shareUrl": "Share URL",
+    "priority": {
+      "mustHave": "Must have",
+      "niceToHave": "Nice to have",
+      "ifYouInsist": "If you insist"
+    },
+    "accessLevels": {
+      "public": "public",
+      "protected": "protected",
+      "private": "private"
+    },
+    "statuses": {
+      "active": "active",
+      "fulfilled": "fulfilled",
+      "canceled": "canceled"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "update": "Update",
+    "share": "Share",
+    "copy": "Copy",
+    "copied": "Copied",
+    "yes": "Yes",
+    "no": "No",
+    "confirm": "Confirm",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "optional": "optional",
+    "required": "required"
+  }
+}

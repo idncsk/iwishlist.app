@@ -81,9 +81,9 @@ Build a simple, secure, minimalistic web application to manage personal wish lis
 
 ## Technical Stack Recommendation
 * **Database**:
-  * MariaDB
+  * MariaDB or LevelDB(or any other key-value store) or MongoDB or any other document store
 * **Authentication**:
-  * Auth.js (Node.js) or Laravel Socialite (PHP)
+  * Auth.js (Node.js) or Laravel Socialite (PHP) or any other authentication provider
   * JWT for API authentication
 
 ## Security & Privacy Requirements
