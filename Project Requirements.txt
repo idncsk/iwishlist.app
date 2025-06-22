@@ -1,0 +1,121 @@
+darujmi.sk ("gift me" in english)
+
+## Objective
+Build a simple, secure, minimalistic web application to manage personal wish lists (for birthdays, Christmas, etc.), share them with friends/family, and let others anonymously pick gifts to avoid duplicate or unwanted presents.
+
+## Target Audience
+- Primary: People organizing events where they receive gifts (birthdays, weddings, baby showers)
+- Secondary: Friends and family who want to give appropriate, desired gifts
+
+## Core Features & User Stories
+
+### 1. Authentication & User Management
+* As a user, I can:
+   * Register and login using:
+      * Email + password (with email verification)
+      * Google OAuth
+      * Facebook OAuth
+   * Reset my password via email
+   * Delete my account (with confirmation)
+   * Update my profile (name, email, notification preferences)
+
+### 2. Dashboard
+* Once logged in, users see:
+   * List of all their **active** wish lists (`status:active`)
+   * Below that, lists with status:
+      * `fulfilled` (expired automatically or all items claimed)
+      * `canceled` (manually closed)
+   * A round "`+`" button (fixed position, bottom right) to create a new list
+   * Simple stats (number of active lists, claimed items)
+   * Clear empty state with guidance for new users
+
+### 3. Wishlist Creation & Management
+* Form inputs:
+   * **Name** (max 256 chars, required)
+   * **Description** (optional, max 256 chars)
+   * **Expiration Date** (optional, YYYY-MM-DD calendar picker)
+   * **Access Level**:
+      * `public` (anyone with link can view, only logged-in users can pick)
+      * `protected` (viewable by anyone with link, but requires password to pick)
+      * `private` (only viewable with password, and requires login to pick)
+   * **Items**:
+      * Title (required, max 128 chars)
+      * Description (optional, max 2048 chars)
+      * Priority (optional: "Must have", "Nice to have", "If you insist")
+      * Link (optional, for reference)
+      * 10–15 items per list recommended (soft limit with warning above 20)
+
+### 4. Wishlist Sharing & Interaction
+* URL generated: short, typeable, secure
+* Sharing options:
+   * Copy link button
+   * Share buttons for:
+     * Email (mailto link)
+     * Facebook
+     * Twitter/X
+     * WhatsApp
+* Recipient experience:
+   * Can view all items in a clean list format
+   * Can **select/reserve** one or more items (if logged in and access is permitted)
+   * Once selected:
+      * That item is **greyed out** / marked as reserved for others
+      * No user-identifying info is shown to list creator or other users
+      * User who selected receives confirmation and reminder options
+
+### 5. Wishlist Controls (for owner)
+* **Create** new list
+* **Update** existing list details and items
+* **Close** (manually cancel list)
+* **Change Access Level** at any time
+* **View Status** (how many items claimed, without revealing who claimed what)
+* **Remove/Delete** list with confirmation
+* **Duplicate** list to create a similar one for new occasion
+
+### 6. List States & Transitions
+* **Active**: Default state for new lists
+* **Fulfilled**:
+  * Auto-transition when expiration date is reached
+  * Auto-transition when all items are claimed (optional setting)
+  * Manually marked as fulfilled by owner
+* **Canceled**: Manually closed by owner
+
+## Technical Stack Recommendation
+* **Database**:
+  * MariaDB
+* **Authentication**:
+  * Auth.js (Node.js) or Laravel Socialite (PHP)
+  * JWT for API authentication
+
+## Security & Privacy Requirements
+* **Authentication Security**:
+   * Strong password requirements
+   * CSRF protection on all forms
+   * Rate limiting on login attempts
+   * Session timeout after inactivity
+* **Data Privacy**:
+   * Gift selection remains anonymous to list creator
+   * No tracking of users beyond necessary functionality
+   * Compliance with GDPR (privacy policy, data export, right to be forgotten)
+* **Technical Security**:
+   * Input validation on all user inputs
+   * Output encoding to prevent XSS
+   * Database query parameterization
+   * Password hashes stored with bcrypt/argon2
+   * Regular security updates for all dependencies
+
+## Simplicity Requirements
+* **User Interface**:
+   * Clean, minimalist design with ample whitespace
+   * Mobile-first responsive layout
+   * Maximum 3 clicks to perform any core action
+   * Clear, helpful error messages
+   * Subtle animations for better UX
+* **Technical Simplicity**:
+   * Minimal dependencies
+   * Easy to deploy & maintain
+   * Focused feature set: **gift wish list with anonymous gift reservation**
+
+## Final Notes
+The app should behave like a digital "gift registry" without any unnecessary complexity.
+Keep it fast, intuitive, and clean. No feature bloat. Focus on providing a delightful,
+frictionless experience that even non-technical users can navigate without assistance.
