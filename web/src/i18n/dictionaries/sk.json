@@ -138,6 +138,65 @@
       "canceled": "Zrušený",
       "expired": "Vypršaný"
     },
+    "form": {
+      "basicInformation": {
+        "title": "Základné informácie",
+        "description": "Nastavte základné detaily pre váš zoznam želaní"
+      },
+      "wishlistName": "Názov zoznamu želaní",
+      "wishlistNamePlaceholder": "napr. Sarinov narodeninový zoznam želaní",
+      "description": "Popis",
+      "descriptionPlaceholder": "Voliteľné: Pridajte kontext o príležitosti alebo preferenciách...",
+      "expirationDate": "Dátum expirácie",
+      "expirationDateHelper": "Voliteľné: Kedy má tento zoznam vypršať?",
+      "privacyAccess": {
+        "title": "Súkromie a prístup",
+        "description": "Kontrola toho, kto môže vidieť a interagovať s vaším zoznamom želaní",
+        "whoCanAccess": "Kto môže pristupovať k tomuto zoznamu?",
+        "public": {
+          "title": "Verejný",
+          "description": "Ktokoľvek s odkazom môže vidieť a rezervovať položky"
+        },
+        "protected": {
+          "title": "Chránený",
+          "description": "Ktokoľvek môže vidieť, ale pre rezerváciu položiek je potrebné heslo"
+        },
+        "private": {
+          "title": "Súkromný",
+          "description": "Pre zobrazenie a rezerváciu položiek je potrebné heslo"
+        }
+      },
+      "password": "Heslo",
+      "passwordRequired": "Pre chránené a súkromné zoznamy je potrebné heslo",
+      "wishlistItems": {
+        "title": "Položky zoznamu želaní",
+        "description": "Pridajte položky, ktoré by ste radi dostali"
+      },
+      "itemTitle": "Názov položky",
+      "itemTitlePlaceholder": "napr. Kniha, oblečenie, gadget...",
+      "itemDescription": "Popis položky",
+      "itemDescriptionPlaceholder": "Voliteľné: Pridajte detaily, veľkosť, farbu, značku...",
+      "itemPriority": "Priorita",
+      "itemPriorityHelper": "Ako veľmi túto položku chcete?",
+      "itemLink": "Odkaz",
+      "itemLinkPlaceholder": "Voliteľné: Odkaz na obchod alebo stránku produktu",
+      "addItem": "Pridať položku",
+      "removeItem": "Odstrániť položku",
+      "createWishlist": "Vytvoriť zoznam želaní",
+      "creating": "Vytváranie...",
+      "validation": {
+        "nameRequired": "Názov zoznamu želaní je povinný",
+        "nameMaxLength": "Názov musí mať maximálne 256 znakov",
+        "descriptionMaxLength": "Popis musí mať maximálne 256 znakov",
+        "passwordRequired": "Pre chránené a súkromné zoznamy je potrebné heslo",
+        "itemsRequired": "Aspoň jedna položka s názvom je povinná",
+        "itemTitleRequired": "Názov položky je povinný",
+        "itemTitleMaxLength": "Názov položky musí mať maximálne 128 znakov",
+        "itemDescriptionMaxLength": "Popis položky musí mať maximálne 2048 znakov",
+        "invalidUrl": "Neplatná URL adresa",
+        "tooManyItems": "Odporúčame obmedziť zoznam na 20 položiek alebo menej pre najlepší zážitok"
+      }
+    },
     "messages": {
       "itemClaimed": "Položka bola úspešne rezervovaná",
       "itemUnclaimed": "Rezervácia položky bola zrušená",

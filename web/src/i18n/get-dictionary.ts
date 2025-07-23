@@ -150,6 +150,65 @@ export interface Dictionary {
       canceled: string
       expired: string
     }
+    form: {
+      basicInformation: {
+        title: string
+        description: string
+      }
+      wishlistName: string
+      wishlistNamePlaceholder: string
+      description: string
+      descriptionPlaceholder: string
+      expirationDate: string
+      expirationDateHelper: string
+      privacyAccess: {
+        title: string
+        description: string
+        whoCanAccess: string
+        public: {
+          title: string
+          description: string
+        }
+        protected: {
+          title: string
+          description: string
+        }
+        private: {
+          title: string
+          description: string
+        }
+      }
+      password: string
+      passwordRequired: string
+      wishlistItems: {
+        title: string
+        description: string
+      }
+      itemTitle: string
+      itemTitlePlaceholder: string
+      itemDescription: string
+      itemDescriptionPlaceholder: string
+      itemPriority: string
+      itemPriorityHelper: string
+      itemLink: string
+      itemLinkPlaceholder: string
+      addItem: string
+      removeItem: string
+      createWishlist: string
+      creating: string
+      validation: {
+        nameRequired: string
+        nameMaxLength: string
+        descriptionMaxLength: string
+        passwordRequired: string
+        itemsRequired: string
+        itemTitleRequired: string
+        itemTitleMaxLength: string
+        itemDescriptionMaxLength: string
+        invalidUrl: string
+        tooManyItems: string
+      }
+    }
     messages: {
       itemClaimed: string
       itemUnclaimed: string

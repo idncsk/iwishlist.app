@@ -138,6 +138,65 @@
       "canceled": "Canceled",
       "expired": "Expired"
     },
+    "form": {
+      "basicInformation": {
+        "title": "Basic Information",
+        "description": "Set up the basic details for your wishlist"
+      },
+      "wishlistName": "Wishlist Name",
+      "wishlistNamePlaceholder": "e.g., Sarah's Birthday Wishlist",
+      "description": "Description",
+      "descriptionPlaceholder": "Optional: Add context about the occasion or preferences...",
+      "expirationDate": "Expiration Date",
+      "expirationDateHelper": "Optional: When should this list expire?",
+      "privacyAccess": {
+        "title": "Privacy & Access",
+        "description": "Control who can view and interact with your wishlist",
+        "whoCanAccess": "Who can access this list?",
+        "public": {
+          "title": "Public",
+          "description": "Anyone with the link can view and reserve items"
+        },
+        "protected": {
+          "title": "Protected",
+          "description": "Anyone can view, but password required to reserve items"
+        },
+        "private": {
+          "title": "Private",
+          "description": "Password required to view and reserve items"
+        }
+      },
+      "password": "Password",
+      "passwordRequired": "Password required for protected and private lists",
+      "wishlistItems": {
+        "title": "Wishlist Items",
+        "description": "Add items you'd like to receive"
+      },
+      "itemTitle": "Item Title",
+      "itemTitlePlaceholder": "e.g., Book, clothing, gadget...",
+      "itemDescription": "Item Description",
+      "itemDescriptionPlaceholder": "Optional: Add details, size, color, brand...",
+      "itemPriority": "Priority",
+      "itemPriorityHelper": "How much do you want this item?",
+      "itemLink": "Link",
+      "itemLinkPlaceholder": "Optional: Link to store or product page",
+      "addItem": "Add Item",
+      "removeItem": "Remove Item",
+      "createWishlist": "Create Wishlist",
+      "creating": "Creating...",
+      "validation": {
+        "nameRequired": "Wishlist name is required",
+        "nameMaxLength": "Name must be 256 characters or less",
+        "descriptionMaxLength": "Description must be 256 characters or less",
+        "passwordRequired": "Password is required for protected and private lists",
+        "itemsRequired": "At least one item with a title is required",
+        "itemTitleRequired": "Item title is required",
+        "itemTitleMaxLength": "Item title must be 128 characters or less",
+        "itemDescriptionMaxLength": "Item description must be 2048 characters or less",
+        "invalidUrl": "Invalid URL",
+        "tooManyItems": "We recommend keeping your list to 20 items or fewer for the best experience"
+      }
+    },
     "messages": {
       "itemClaimed": "Item claimed successfully",
       "itemUnclaimed": "Item unclaimed successfully",
