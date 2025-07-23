@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { hashPassword } from '@/lib/password'
+import { generateShortId } from '@/lib/short-id'
 import { z } from 'zod'
 
 // Validation schema for creating wishlists
@@ -105,8 +106,28 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Generate a short random sharing URL (6 characters)
-    const shareUrl = Math.random().toString(36).substring(2, 8)
+    // Generate a short ID for the wishlist (6 characters)
+    let shortId = generateShortId()
+    
+    // Ensure uniqueness by checking against existing IDs
+    let existingWishlist = await prisma.wishlist.findFirst({
+      where: { shareUrl: shortId }
+    })
+    
+    // If collision occurs, generate new ID (very rare)
+    let attempts = 0
+    while (existingWishlist && attempts < 10) {
+      shortId = generateShortId()
+      existingWishlist = await prisma.wishlist.findFirst({
+        where: { shareUrl: shortId }
+      })
+      attempts++
+    }
+    
+    if (existingWishlist) {
+      // Fallback to timestamp-based ID if still colliding
+      shortId = Date.now().toString(36).substring(-6)
+    }
 
     // Hash password if needed
     let hashedPassword = null
@@ -124,7 +145,7 @@ export async function POST(request: NextRequest) {
           expiresAt: expirationDate ? new Date(expirationDate) : null,
           accessLevel,
           password: hashedPassword,
-          shareUrl,
+          shareUrl: shortId,
           userId: user.id,
           status: 'active'
         },

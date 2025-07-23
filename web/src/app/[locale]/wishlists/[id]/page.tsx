@@ -18,6 +18,7 @@ import {
   Clock,
   Users
 } from 'lucide-react'
+import { ShareWishlistModal } from '@/components/share-wishlist-modal'
 
 interface WishlistItem {
   id: string
@@ -54,12 +55,14 @@ export default function WishlistPage() {
   const router = useRouter()
   const params = useParams()
   const wishlistId = params.id as string
+  const locale = params.locale as string
 
   const [wishlist, setWishlist] = useState<Wishlist | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copySuccess, setCopySuccess] = useState(false)
   const [claimingItems, setClaimingItems] = useState<Set<string>>(new Set())
+  const [showShareModal, setShowShareModal] = useState(false)
 
   useEffect(() => {
     if (!wishlistId) return
@@ -98,7 +101,7 @@ export default function WishlistPage() {
   const handleCopyLink = async () => {
     if (!wishlist) return
 
-    const shareUrl = `${window.location.origin}/share/${wishlist.shareUrl}`
+    const shareUrl = `${window.location.origin}/${locale}/l/${wishlist.shareUrl}`
 
     try {
       // Try modern clipboard API first (requires HTTPS or localhost)
@@ -138,27 +141,26 @@ export default function WishlistPage() {
     const handleShare = async () => {
     if (!wishlist) return
 
-    const shareUrl = `${window.location.origin}/share/${wishlist.shareUrl}`
-    const text = `Check out my wishlist: ${wishlist.name}`
+    // On mobile devices, try native sharing first
+    if (navigator.share) {
+      const shareUrl = `${window.location.origin}/${locale}/l/${wishlist.shareUrl}`
+      const text = `Check out my wishlist: ${wishlist.name}`
 
-    try {
-      // Try native sharing first (mobile devices)
-      if (navigator.share) {
+      try {
         await navigator.share({
           title: wishlist.name,
           text: text,
           url: shareUrl,
         })
         return
+      } catch (err) {
+        // If native sharing fails, fall through to modal
+        console.error('Native share failed:', err)
       }
-
-      // Fallback to copying the link
-      handleCopyLink()
-    } catch (err) {
-      // If sharing fails, fall back to copying
-      console.error('Share failed:', err)
-      handleCopyLink()
     }
+
+    // Show the share modal for email sharing and link copying
+    setShowShareModal(true)
   }
 
   const handleClaimItem = async (itemId: string) => {
@@ -346,7 +348,7 @@ export default function WishlistPage() {
             {isOwner && (
               <div className="flex items-center space-x-2">
                 <button
-                  onClick={() => router.push(`/wishlists/${wishlist.id}/edit`)}
+                  onClick={() => router.push(`/${locale}/wishlists/${wishlist.id}/edit`)}
                   className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   <Edit className="h-4 w-4 mr-1" />
@@ -496,7 +498,7 @@ export default function WishlistPage() {
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-2">
                       <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 text-sm font-medium">
-                        {index + 1}
+                        {wishlist.items.length - index}
                       </span>
                       <h3 className={`text-lg font-medium ${item.isClaimed ? 'text-gray-700' : 'text-gray-900'}`}>
                         {item.title}
@@ -591,6 +593,18 @@ export default function WishlistPage() {
           </div>
         )}
       </main>
+
+      {/* Share Modal */}
+      {wishlist && (
+        <ShareWishlistModal
+          isOpen={showShareModal}
+          onClose={() => setShowShareModal(false)}
+          wishlistId={wishlist.id}
+          wishlistName={wishlist.name}
+          shareUrl={`${window.location.origin}/${locale}/l/${wishlist.shareUrl}`}
+          locale={locale}
+        />
+      )}
     </div>
   )
 }
