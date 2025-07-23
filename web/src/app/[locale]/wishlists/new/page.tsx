@@ -3,7 +3,17 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { Plus, Trash2, Calendar, Link as LinkIcon } from 'lucide-react'
+import { Plus, Trash2, Calendar, Link as LinkIcon, ArrowLeft } from 'lucide-react'
+import { useTranslations, useLocale } from '@/i18n/context'
+import { LanguageSwitcher } from '@/components/language-switcher'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 interface WishlistItem {
   id: string
@@ -16,6 +26,8 @@ interface WishlistItem {
 export default function NewWishlistPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const t = useTranslations()
+  const locale = useLocale()
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -34,13 +46,15 @@ export default function NewWishlistPage() {
 
   // Redirect if not authenticated
   if (status === 'loading') {
-    return <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="text-gray-600">Loading...</div>
-    </div>
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-muted-foreground">Loading...</div>
+      </div>
+    )
   }
 
   if (status === 'unauthenticated') {
-    router.push('/auth/signin')
+    router.push(`/${locale}/auth/signin`)
     return null
   }
 
@@ -90,7 +104,7 @@ export default function NewWishlistPage() {
       newErrors.items = 'At least one item with a title is required'
     }
 
-    items.forEach((item, index) => {
+    items.forEach((item) => {
       if (item.title.trim() && item.title.length > 128) {
         newErrors[`item_${item.id}_title`] = 'Item title must be 128 characters or less'
       }
@@ -146,315 +160,282 @@ export default function NewWishlistPage() {
       }
 
       const wishlist = await response.json()
-      router.push(`/wishlists/${wishlist.id}`)
+      router.push(`/${locale}/wishlists/${wishlist.id}`)
     } catch (error) {
-      console.error('Error creating wishlist:', error)
-      setErrors({ submit: error instanceof Error ? error.message : 'Failed to create wishlist' })
+      setErrors({
+        submit: error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+      })
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <button
-            onClick={() => router.back()}
-            className="text-gray-600 hover:text-gray-900 mb-4 flex items-center text-sm font-medium"
-          >
-            ← Back
-          </button>
-          <h1 className="text-3xl font-bold text-gray-900">Create New Wishlist</h1>
-          <p className="text-gray-600 mt-2">
-            Create a list of items you'd love to receive, then share it with friends and family.
-          </p>
-        </div>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-card shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => router.push(`/${locale}/dashboard`)}
+                className="mr-4"
+              >
+                <ArrowLeft className="h-4 w-4 mr-1" />
+                Back to Dashboard
+              </Button>
+              <h1 className="text-xl font-semibold text-foreground">
+                Create New Wishlist
+              </h1>
+            </div>
 
+            <div className="flex items-center space-x-4">
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic Information */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Basic Information</h2>
-
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                  Wishlist Name *
-                </label>
-                <input
-                  type="text"
+          <Card>
+            <CardHeader>
+              <CardTitle>Basic Information</CardTitle>
+              <CardDescription>
+                Set up the basic details for your wishlist
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="name">Wishlist Name *</Label>
+                <Input
                   id="name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   placeholder="e.g., Sarah's Birthday Wishlist"
                   maxLength={256}
                 />
-                {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+                {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
               </div>
 
-              <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-                  Description
-                </label>
-                <textarea
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
                   id="description"
-                  rows={3}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Optional: Add context about the occasion or preferences..."
                   maxLength={256}
+                  rows={3}
                 />
-                {errors.description && <p className="mt-1 text-sm text-red-600">{errors.description}</p>}
+                {errors.description && <p className="text-sm text-destructive">{errors.description}</p>}
               </div>
 
-              <div>
-                <label htmlFor="expirationDate" className="block text-sm font-medium text-gray-700">
-                  Expiration Date
-                </label>
-                <div className="mt-1 relative">
-                  <input
+              <div className="space-y-2">
+                <Label htmlFor="expirationDate">Expiration Date</Label>
+                <div className="relative">
+                  <Input
                     type="date"
                     id="expirationDate"
                     value={formData.expirationDate}
                     onChange={(e) => setFormData({ ...formData, expirationDate: e.target.value })}
-                    className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 pr-10"
                   />
-                  <Calendar className="absolute right-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" />
+                  <Calendar className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
                 </div>
-                <p className="mt-1 text-sm text-gray-500">Optional: When should this list expire?</p>
+                <p className="text-sm text-muted-foreground">Optional: When should this list expire?</p>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
           {/* Privacy Settings */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Privacy & Access</h2>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Who can access this list?
-                </label>
-                <div className="space-y-3">
-                  <label className="flex items-start">
-                    <input
-                      type="radio"
-                      name="accessLevel"
-                      value="public"
-                      checked={formData.accessLevel === 'public'}
-                      onChange={(e) => setFormData({ ...formData, accessLevel: e.target.value as any })}
-                      className="mt-0.5 h-4 w-4 text-blue-600 border-gray-300"
-                    />
-                    <div className="ml-3">
-                      <div className="text-sm font-medium text-gray-900">Public</div>
-                      <div className="text-sm text-gray-500">Anyone with the link can view and reserve items</div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Privacy & Access</CardTitle>
+              <CardDescription>
+                Control who can view and interact with your wishlist
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <Label>Who can access this list?</Label>
+                <RadioGroup
+                  value={formData.accessLevel}
+                  onValueChange={(value) => setFormData({ ...formData, accessLevel: value as any })}
+                  className="space-y-4"
+                >
+                  <div className="flex items-start space-x-3">
+                    <RadioGroupItem value="public" id="public" className="mt-1" />
+                    <div className="space-y-1">
+                      <Label htmlFor="public" className="font-medium">Public</Label>
+                      <p className="text-sm text-muted-foreground">Anyone with the link can view and reserve items</p>
                     </div>
-                  </label>
-
-                  <label className="flex items-start">
-                    <input
-                      type="radio"
-                      name="accessLevel"
-                      value="protected"
-                      checked={formData.accessLevel === 'protected'}
-                      onChange={(e) => setFormData({ ...formData, accessLevel: e.target.value as any })}
-                      className="mt-0.5 h-4 w-4 text-blue-600 border-gray-300"
-                    />
-                    <div className="ml-3">
-                      <div className="text-sm font-medium text-gray-900">Protected</div>
-                      <div className="text-sm text-gray-500">Anyone can view, but password required to reserve items</div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <RadioGroupItem value="protected" id="protected" className="mt-1" />
+                    <div className="space-y-1">
+                      <Label htmlFor="protected" className="font-medium">Protected</Label>
+                      <p className="text-sm text-muted-foreground">Anyone can view, but password required to reserve items</p>
                     </div>
-                  </label>
-
-                  <label className="flex items-start">
-                    <input
-                      type="radio"
-                      name="accessLevel"
-                      value="private"
-                      checked={formData.accessLevel === 'private'}
-                      onChange={(e) => setFormData({ ...formData, accessLevel: e.target.value as any })}
-                      className="mt-0.5 h-4 w-4 text-blue-600 border-gray-300"
-                    />
-                    <div className="ml-3">
-                      <div className="text-sm font-medium text-gray-900">Private</div>
-                      <div className="text-sm text-gray-500">Password required to view and reserve items</div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <RadioGroupItem value="private" id="private" className="mt-1" />
+                    <div className="space-y-1">
+                      <Label htmlFor="private" className="font-medium">Private</Label>
+                      <p className="text-sm text-muted-foreground">Password required to view and reserve items</p>
                     </div>
-                  </label>
-                </div>
+                  </div>
+                </RadioGroup>
               </div>
 
               {(formData.accessLevel === 'protected' || formData.accessLevel === 'private') && (
-                <div>
-                  <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                    Password *
-                  </label>
-                  <input
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password *</Label>
+                  <Input
                     type="password"
                     id="password"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Enter a password for this list"
+                    placeholder="Enter a password"
                   />
-                  {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password}</p>}
+                  {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
                 </div>
               )}
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* Items */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-medium text-gray-900">Wishlist Items</h2>
-              <button
-                type="button"
-                onClick={addItem}
-                className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                Add Item
-              </button>
-            </div>
+          {/* Wishlist Items */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Wishlist Items</CardTitle>
+                  <CardDescription>
+                    Add items you'd like to receive. You can add up to 20 items.
+                  </CardDescription>
+                </div>
+                <Button type="button" onClick={addItem} size="sm">
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add Item
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {errors.items && (
+                <div className="mb-4 p-3 bg-destructive/15 border border-destructive/20 text-destructive rounded-md text-sm">
+                  {errors.items}
+                </div>
+              )}
 
-            {errors.items && <p className="mb-4 text-sm text-red-600">{errors.items}</p>}
+              <div className="space-y-6">
+                {items.map((item, index) => (
+                  <Card key={item.id} className="p-4">
+                    <div className="flex items-start justify-between mb-4">
+                      <h4 className="font-medium">Item #{index + 1}</h4>
+                      {items.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeItem(item.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
 
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      #
-                    </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Title *
-                    </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Description
-                    </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Priority
-                    </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Link
-                    </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {items.map((item, index) => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                        {index + 1}
-                      </td>
-                      <td className="px-4 py-3">
-                        <input
-                          type="text"
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor={`title-${item.id}`}>Title *</Label>
+                        <Input
+                          id={`title-${item.id}`}
                           value={item.title}
                           onChange={(e) => updateItem(item.id, 'title', e.target.value)}
-                          className="block w-full min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
-                          placeholder="What would you like to receive?"
+                          placeholder="What would you like?"
                           maxLength={128}
                         />
                         {errors[`item_${item.id}_title`] && (
-                          <p className="mt-1 text-xs text-red-600">{errors[`item_${item.id}_title`]}</p>
+                          <p className="text-sm text-destructive">{errors[`item_${item.id}_title`]}</p>
                         )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <textarea
-                          rows={2}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor={`priority-${item.id}`}>Priority</Label>
+                        <Select
+                          value={item.priority}
+                          onValueChange={(value) => updateItem(item.id, 'priority', value)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select priority" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="MUST_HAVE">Must have</SelectItem>
+                            <SelectItem value="NICE_TO_HAVE">Nice to have</SelectItem>
+                            <SelectItem value="IF_YOU_INSIST">If you insist</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor={`description-${item.id}`}>Description</Label>
+                        <Textarea
+                          id={`description-${item.id}`}
                           value={item.description}
                           onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                          className="block w-full min-w-[250px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
-                          placeholder="Details, preferences, notes..."
+                          placeholder="Add details, specifications, or preferences..."
                           maxLength={2048}
+                          rows={2}
                         />
                         {errors[`item_${item.id}_description`] && (
-                          <p className="mt-1 text-xs text-red-600">{errors[`item_${item.id}_description`]}</p>
+                          <p className="text-sm text-destructive">{errors[`item_${item.id}_description`]}</p>
                         )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <select
-                          value={item.priority}
-                          onChange={(e) => updateItem(item.id, 'priority', e.target.value)}
-                          className="block w-full min-w-[140px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
-                        >
-                          <option value="">Select...</option>
-                          <option value="MUST_HAVE">Must have</option>
-                          <option value="NICE_TO_HAVE">Nice to have</option>
-                          <option value="IF_YOU_INSIST">If you insist</option>
-                        </select>
-                      </td>
-                      <td className="px-4 py-3">
+                      </div>
+
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor={`link-${item.id}`}>Link</Label>
                         <div className="relative">
-                          <input
-                            type="url"
+                          <Input
+                            id={`link-${item.id}`}
                             value={item.link}
                             onChange={(e) => updateItem(item.id, 'link', e.target.value)}
-                            className="block w-full min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm pr-8"
-                            placeholder="https://..."
+                            placeholder="https://example.com/product"
+                            type="url"
                           />
-                          <LinkIcon className="absolute right-2 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" />
+                          <LinkIcon className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
                         </div>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        {items.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeItem(item.id)}
-                            className="text-red-600 hover:text-red-800 p-1"
-                            title="Remove item"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {items.filter(item => item.title.trim()).length > 15 && (
-              <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-                <p className="text-sm text-yellow-800">
-                  💡 Consider keeping your list to 10-15 items for the best experience.
-                  Too many options can be overwhelming for gift-givers!
-                </p>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
               </div>
-            )}
-          </div>
+            </CardContent>
+          </Card>
 
           {/* Submit */}
           <div className="flex items-center justify-between">
-            <button
+            <Button
               type="button"
-              onClick={() => router.back()}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              variant="outline"
+              onClick={() => router.push(`/${locale}/dashboard`)}
             >
               Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="px-6 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            </Button>
+            <Button type="submit" disabled={isLoading}>
               {isLoading ? 'Creating...' : 'Create Wishlist'}
-            </button>
+            </Button>
           </div>
 
           {errors.submit && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-              <p className="text-sm text-red-800">{errors.submit}</p>
+            <div className="p-3 bg-destructive/15 border border-destructive/20 text-destructive rounded-md text-sm">
+              {errors.submit}
             </div>
           )}
         </form>
-      </div>
+      </main>
     </div>
   )
 }

@@ -6,14 +6,16 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Gift, Users, Shield, Sparkles } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 
 export default function HomePage() {
   const { dict, locale } = useI18n()
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Language Switcher */}
-      <div className="absolute top-4 right-4 z-20">
+      {/* Header Controls */}
+      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <ThemeToggle />
         <LanguageSwitcher />
       </div>
 
