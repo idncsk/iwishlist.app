@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Simplified User model for API-only backend
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  password      String    // Required for API auth
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  wishlists Wishlist[]
+}
+
+// Application models
+model Wishlist {
+  id          String   @id @default(cuid())
+  name        String   // Max 256 chars (enforced in app logic)
+  description String?  // Max 256 chars (enforced in app logic)
+  shareUrl    String   @unique // Short, secure URL for sharing
+  status      String   @default("active") // active, fulfilled, canceled
+  accessLevel String   @default("public") // public, protected, private
+  password    String? // For protected/private lists
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  userId String
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items  WishlistItem[]
+
+  @@index([shareUrl])
+  @@index([userId])
+}
+
+model WishlistItem {
+  id          String  @id @default(cuid())
+  title       String  // Max 128 chars (enforced in app logic)
+  description String? // Max 2048 chars (enforced in app logic)
+  priority    String? // "MUST_HAVE", "NICE_TO_HAVE", "IF_YOU_INSIST"
+  link        String? // Reference URL
+  isClaimed   Boolean @default(false)
+  claimedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  wishlistId String
+  wishlist   Wishlist   @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  claims     ItemClaim[]
+
+  @@index([wishlistId])
+}
+
+model ItemClaim {
+  id           String   @id @default(cuid())
+  claimedAt    DateTime @default(now())
+  claimerEmail String   // Email of the person who claimed the item
+  claimerName  String   // Name of the person who claimed the item
+
+  // Relations
+  itemId String
+  item   WishlistItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, claimerEmail]) // One claim per email per item
+  @@index([claimerEmail])
+}
