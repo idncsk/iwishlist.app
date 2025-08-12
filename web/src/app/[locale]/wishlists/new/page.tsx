@@ -1,10 +1,13 @@
 "use client"
 
 import { useState } from 'react'
+
+
 import { useRouter } from 'next/navigation'
-import { useSession } from 'next-auth/react'
+import { useAuth } from '@/contexts/auth-context'
 import { Plus, Trash2, Calendar, Link as LinkIcon, ArrowLeft } from 'lucide-react'
 import { useTranslations, useLocale } from '@/i18n/context'
+import { wishlistsAPI } from '@/lib/api'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -15,6 +18,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
+
+
 interface WishlistItem {
   id: string
   title: string
@@ -24,7 +29,7 @@ interface WishlistItem {
 }
 
 export default function NewWishlistPage() {
-  const { data: session, status } = useSession()
+  const { user, loading } = useAuth()
   const router = useRouter()
   const t = useTranslations()
   const locale = useLocale()
@@ -45,7 +50,7 @@ export default function NewWishlistPage() {
   ])
 
   // Redirect if not authenticated
-  if (status === 'loading') {
+  if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-muted-foreground">Loading...</div>
@@ -53,7 +58,7 @@ export default function NewWishlistPage() {
     )
   }
 
-  if (status === 'unauthenticated') {
+  if (!user) {
     router.push(`/${locale}/auth/signin`)
     return null
   }
@@ -138,28 +143,15 @@ export default function NewWishlistPage() {
         link: item.link.trim() || null
       }))
 
-      const response = await fetch('/api/wishlists', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          description: formData.description.trim() || null,
-          expirationDate: formData.expirationDate || null,
-          accessLevel: formData.accessLevel,
-          password: (formData.accessLevel === 'protected' || formData.accessLevel === 'private')
-            ? formData.password : null,
-          items: validItems
-        }),
+      const wishlist = await wishlistsAPI.createWishlist({
+        name: formData.name.trim(),
+        description: formData.description.trim() || undefined,
+        expiresAt: formData.expirationDate || undefined,
+        accessLevel: formData.accessLevel,
+        password: (formData.accessLevel === 'protected' || formData.accessLevel === 'private')
+          ? formData.password : undefined,
+        items: validItems
       })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to create wishlist')
-      }
-
-      const wishlist = await response.json()
       router.push(`/${locale}/wishlists/${wishlist.id}`)
     } catch (error) {
       setErrors({

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { useSession } from 'next-auth/react'
+import { useAuth } from '@/contexts/auth-context'
 import {
   Gift,
   Calendar,
@@ -19,6 +19,8 @@ import {
   Users
 } from 'lucide-react'
 import { ShareWishlistModal } from '@/components/share-wishlist-modal'
+
+
 
 interface WishlistItem {
   id: string
@@ -51,7 +53,7 @@ interface Wishlist {
 }
 
 export default function WishlistPage() {
-  const { data: session, status } = useSession()
+  const { user, isAuthenticated } = useAuth()
   const router = useRouter()
   const params = useParams()
   const wishlistId = params.id as string
@@ -95,8 +97,7 @@ export default function WishlistPage() {
     fetchWishlist()
   }, [wishlistId])
 
-  const isOwner = session?.user?.email === wishlist?.user?.email
-  const isAuthenticated = status === 'authenticated'
+  const isOwner = user?.email === wishlist?.user?.email
 
   const handleCopyLink = async () => {
     if (!wishlist) return

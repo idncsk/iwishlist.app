@@ -8,6 +8,8 @@ import { Gift, Users, Shield, Sparkles } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 
+
+
 export default function HomePage() {
   const { dict, locale } = useI18n()
 

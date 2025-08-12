@@ -1,16 +1,19 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Plus, Gift, Calendar, Users, Settings, LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations, useLocale } from '@/i18n/context'
+import { useAuth } from '@/contexts/auth-context'
+import { wishlistsAPI } from '@/lib/api'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+
+
 
 interface Wishlist {
   id: string
@@ -27,7 +30,7 @@ interface Wishlist {
 }
 
 export default function Dashboard() {
-  const { data: session, status } = useSession()
+  const { user, loading: authLoading, signOut } = useAuth()
   const router = useRouter()
   const [wishlists, setWishlists] = useState<Wishlist[]>([])
   const [loading, setLoading] = useState(true)
@@ -35,9 +38,9 @@ export default function Dashboard() {
   const locale = useLocale()
 
   useEffect(() => {
-    if (status === 'loading') return
+    if (authLoading) return
 
-    if (status === 'unauthenticated') {
+    if (!user) {
       router.push(`/${locale}/auth/signin`)
       return
     }
@@ -45,11 +48,8 @@ export default function Dashboard() {
     // Fetch user's wishlists
     const fetchWishlists = async () => {
       try {
-        const response = await fetch('/api/wishlists')
-        if (response.ok) {
-          const data = await response.json()
-          setWishlists(data.wishlists || [])
-        }
+        const data = await wishlistsAPI.getWishlists()
+        setWishlists(data.wishlists || [])
       } catch (error) {
         console.error('Error fetching wishlists:', error)
       } finally {
@@ -58,9 +58,9 @@ export default function Dashboard() {
     }
 
     fetchWishlists()
-  }, [status, router, locale])
+  }, [authLoading, user, router, locale])
 
-  if (status === 'loading' || loading) {
+  if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center">
@@ -71,7 +71,7 @@ export default function Dashboard() {
     )
   }
 
-  if (status === 'unauthenticated') {
+  if (!user) {
     return null
   }
 
@@ -98,12 +98,12 @@ export default function Dashboard() {
               <ThemeToggle />
               <LanguageSwitcher />
               <span className="text-sm text-muted-foreground">
-                {t.dashboard.welcome}, {session?.user?.name || session?.user?.email}
+                {t.dashboard.welcome}, {user?.name || user?.email}
               </span>
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => router.push(`/${locale}/auth/signout`)}
+                onClick={signOut}
               >
                 <LogOut className="h-4 w-4 mr-1" />
                 {t.auth.signOut}

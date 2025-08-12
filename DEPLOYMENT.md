@@ -28,7 +28,6 @@ The application has been restructured for ISPConfig hosting:
 ### 1. Server Requirements
 
 - **Node.js 18+** (for backend API)
-- **PHP 7.4+** (for ISPConfig)
 - **SQLite** (database)
 - **Git** (for deployments)
 - **webhook** package (for automation)
@@ -40,7 +39,7 @@ The application has been restructured for ISPConfig hosting:
 cd /var/www/darujmi.sk
 
 # Clone the repository to tmp directory
-git clone https://github.com/yourusername/darujmi.sk.git tmp
+git clone https://github.com/idncsk/darujmi.sk.git tmp
 cd tmp
 
 # Copy the initial structure

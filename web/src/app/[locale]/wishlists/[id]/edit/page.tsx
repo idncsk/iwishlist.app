@@ -2,13 +2,13 @@
 
 import { useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { useSession } from 'next-auth/react'
+import { useAuth } from '@/contexts/auth-context'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 
 export default function EditWishlistPage() {
-  const { data: session, status } = useSession()
+  const { user, loading } = useAuth()
   const router = useRouter()
   const params = useParams()
   const wishlistId = params.id as string
@@ -25,7 +25,7 @@ export default function EditWishlistPage() {
     }
   }, [wishlistId, locale, router])
 
-  if (status === 'loading') {
+  if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="w-full max-w-md">
@@ -38,7 +38,7 @@ export default function EditWishlistPage() {
     )
   }
 
-  if (status === 'unauthenticated') {
+  if (!user) {
     router.push(`/${locale}/auth/signin`)
     return null
   }
