@@ -1,0 +1,35 @@
+{
+  "root": true,
+  "extends": ["eslint:recommended"],
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "module"
+  },
+  "env": {
+    "node": true,
+    "es2022": true
+  },
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-console": "off",
+    "prefer-const": "error",
+    "no-var": "error"
+  },
+  "overrides": [
+    {
+      "files": ["packages/server/**/*.js"],
+      "env": {
+        "node": true,
+        "es2022": true
+      }
+    },
+    {
+      "files": ["packages/client/**/*.{js,jsx,ts,tsx}"],
+      "extends": ["next/core-web-vitals"],
+      "env": {
+        "browser": true,
+        "es2022": true
+      }
+    }
+  ]
+}

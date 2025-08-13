@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:./data/production.db
+      - JWT_SECRET=your-secret-key-change-in-production
+      - PORT=8000
+    volumes:
+      - ./data:/app/packages/server/data
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      target: client-builder
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    command: npm run dev:client
+    volumes:
+      - ./packages/client:/app/packages/client
+      - /app/packages/client/node_modules
+    depends_on:
+      - app
+    profiles:
+      - dev
+
+  server:
+    build:
+      context: .
+      target: server-builder
+    ports:
+      - "8000:8000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=file:./data/development.db
+      - JWT_SECRET=dev-secret-key
+      - PORT=8000
+    command: npm run dev:server
+    volumes:
+      - ./packages/server:/app/packages/server
+      - /app/packages/server/node_modules
+      - ./data:/app/packages/server/data
+    profiles:
+      - dev
+
+volumes:
+  data:
