@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { prisma } = require('../lib/prisma');
-const { hashPassword, verifyPassword } = require('../lib/password');
+const { hashPassword } = require('../lib/password');
 const { generateShortId } = require('../lib/short-id');
 const { authenticateToken, optionalAuth } = require('../lib/jwt');
 const { validateBody, createWishlistSchema, updateWishlistSchema, claimItemSchema } = require('../lib/validation');
@@ -135,7 +135,7 @@ router.get('/:id', optionalAuth, async (req, res) => {
     const currentUserId = req.user?.userId;
 
     // Try to find by ID first, then by shareUrl
-    let wishlist = await prisma.wishlist.findFirst({
+    const wishlist = await prisma.wishlist.findFirst({
       where: {
         OR: [
           { id },
@@ -353,22 +353,30 @@ router.delete('/:id/claim', validateBody(claimItemSchema), async (req, res) => {
     const { itemId } = req.validatedBody;
 
     // Find the claim - either by authenticated user or by email
-    let claimWhere;
-    if (req.user) {
-      claimWhere = {
-        itemId,
-        claimerEmail: req.user.email
-      };
-    } else {
+    if (!req.user) {
       return res.status(401).json({ error: 'Authentication required to remove claims' });
     }
 
     const claim = await prisma.itemClaim.findFirst({
-      where: claimWhere
+        where: {
+          itemId,
+          claimerEmail: req.user.email
+        }
     });
 
     if (!claim) {
       return res.status(404).json({ error: 'Claim not found' });
+    }
+
+    const item = await prisma.wishlistItem.findFirst({
+      where: {
+        id: itemId,
+        wishlistId
+      }
+    });
+
+    if (!item) {
+      return res.status(404).json({ error: 'Item not found in this wishlist' });
     }
 
     // Remove the claim and update the item
