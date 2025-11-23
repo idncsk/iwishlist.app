@@ -2,7 +2,10 @@
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? '/api').replace(/\/$/, '')
+const DEFAULT_API_BASE =
+  process.env.NODE_ENV === 'production' ? '/api' : 'http://localhost:3001/api'
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_BASE).replace(/\/$/, '')
 
 let authToken: string | null = null
 

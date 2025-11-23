@@ -1,3 +1,4 @@
+import { normalizeLocale } from './locale'
 import type { Locale } from './config'
 
 // Define the dictionary structure
@@ -252,10 +253,13 @@ export interface Dictionary {
 // Dictionary cache
 const dictionaries: Record<Locale, Dictionary> = {} as Record<Locale, Dictionary>
 
-export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
+export const getDictionary = async (inputLocale: string): Promise<Dictionary> => {
+  const locale = normalizeLocale(inputLocale)
+
   if (!dictionaries[locale]) {
     const dictionaryModule = await import(`./dictionaries/${locale}.json`)
     dictionaries[locale] = dictionaryModule.default
   }
+
   return dictionaries[locale]
 }
