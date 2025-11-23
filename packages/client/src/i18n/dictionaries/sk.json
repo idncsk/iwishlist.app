@@ -30,33 +30,33 @@
     "accountCreated": "Účet bol úspešne vytvorený",
     "welcome": "Vitajte"
   },
-  "home": {
-    "hero": {
-      "title": "Zdieľajte svoje vysnívaté dary",
-      "subtitle": "Vytvorte a zdieľajte zoznamy želaní s priateľmi a rodinou. Nechajte ich vedieť, čo by ste radi dostali, a vyhnite sa duplikátom alebo nežiaducim darčekom.",
-      "getStarted": "Začať"
-    },
-    "features": {
-      "title": "Funkcie",
-      "subtitle": "Všetko, co potrebujete pre dokonalé darovanie",
-      "description": "Jednoduché, bezpečné a príjemné. Naša platforma robí darovanie bezstresové pre každého.",
-      "easyCreation": {
-        "title": "Jednoduché vytváranie zoznamov",
-        "description": "Vytvorte krásne zoznamy želaní za pár minút. Pridajte položky s opismi, prioritami a referenčnými odkazmi."
+    "home": {
+      "hero": {
+        "title": "jednoduché želania",
+        "subtitle": "Jeden čistý zoznam na všetko, čo skutočne chceš.",
+        "getStarted": "Začať"
       },
-      "simpleSharing": {
-        "title": "Jednoduché zdieľanie",
-        "description": "Zdieľajte svoje zoznamy jednoduchým odkazom. Vaši priatelia si môžu prezerať a rezervovať položky anonymne."
+      "features": {
+        "title": "Prehľadne",
+        "subtitle": "Minimalizmus bez kompromisov",
+        "description": "Žiadne omáčky. Len zoznam, ktorý funguje.",
+        "easyCreation": {
+          "title": "Rýchle pridanie",
+          "description": "Zapíš položku a pokračuj ďalej."
+        },
+        "simpleSharing": {
+          "title": "Stačí odkaz",
+          "description": "Pošli komukoľvek, kdekoľvek."
+        },
+        "privacyProtected": {
+          "title": "Kontrola v tvojich rukách",
+          "description": "Link majú iba tí, ktorým ho dáš."
+        },
+        "noSurprises": {
+          "title": "Bez duplicít",
+          "description": "Priatelia vidia, čo je ešte voľné."
+        }
       },
-      "privacyProtected": {
-        "title": "Chránené súkromie",
-        "description": "Anonymné rezervovanie darčekov znamená, že nebudete vedieť, kto si čo rezervoval až do veľkého dňa."
-      },
-      "noSurprises": {
-        "title": "Žiadne pokazené prekvapenia",
-        "description": "Vyhnite sa duplikátnym darčekom a zabezpečte, aby každý dostal niečo, čo si skutočne želá."
-      }
-    },
     "footer": {
       "madeWith": "Vytvorené s ❤️ pre lepšie darovanie",
       "copyright": "© 2024 darujmi.sk. Všetky práva vyhradené."

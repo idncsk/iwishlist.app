@@ -13,13 +13,13 @@ export function getLocale(request: Request): Locale {
 
   const languages = new Negotiator({ headers: negotiatorHeaders }).languages()
 
-  try {
-    // Match with supported locales - if Slovak is preferred, use it as default
-    return matchLocale(languages, i18n.locales, i18n.defaultLocale) as Locale
-  } catch (error) {
-    // Fallback to default locale if matching fails
-    return i18n.defaultLocale
-  }
+    try {
+      // Match with supported locales - if Slovak is preferred, use it as default
+      return matchLocale(languages, i18n.locales, i18n.defaultLocale) as Locale
+    } catch {
+      // Fallback to default locale if matching fails
+      return i18n.defaultLocale
+    }
 }
 
 export function getLocaleFromPathname(pathname: string): Locale | null {
