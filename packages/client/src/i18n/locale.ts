@@ -2,8 +2,6 @@ import { match as matchLocale } from '@formatjs/intl-localematcher'
 import Negotiator from 'negotiator'
 import { i18n, type Locale } from './config'
 
-import { i18n, type Locale } from './config'
-
 export const normalizeLocale = (value?: string | null): Locale => {
   if (value && i18n.locales.includes(value as Locale)) {
     return value as Locale
