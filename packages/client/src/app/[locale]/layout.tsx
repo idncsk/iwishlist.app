@@ -5,14 +5,15 @@ import { normalizeLocale } from "@/i18n/locale"
 
 interface LocaleLayoutProps {
   children: ReactNode
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }
 
 export default async function LocaleLayout({
   children,
   params,
 }: LocaleLayoutProps) {
-  const locale = normalizeLocale(params.locale)
+  const resolved = await params
+  const locale = normalizeLocale(resolved.locale)
   const dict = await getDictionary(locale)
 
   return (
