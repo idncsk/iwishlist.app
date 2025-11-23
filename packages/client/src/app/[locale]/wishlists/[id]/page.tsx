@@ -44,9 +44,16 @@ export default function WishlistPage() {
   useEffect(() => {
     if (!wishlistId) return
 
-    const fetchWishlist = async () => {
+      const fetchWishlist = async () => {
       try {
-        const response = await fetch(`/api/wishlists/${wishlistId}`)
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_API_URL ?? '/api'}/wishlists/${wishlistId}`,
+            {
+              headers: {
+                'Content-Type': 'application/json'
+              }
+            }
+          )
         if (!response.ok) {
           setError(response.status === 404 ? 'Wishlist not found' : 'Unable to load wishlist')
           return
