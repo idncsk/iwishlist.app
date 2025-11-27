@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+const defaultApiUrl =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === "production"
+    ? "/api"
+    : "http://localhost:3001/api");
+
 const nextConfig: NextConfig = {
   /* config options here */
   eslint: {
@@ -17,7 +23,7 @@ const nextConfig: NextConfig = {
 
   // Environment variables
   env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '/api',
+    NEXT_PUBLIC_API_URL: defaultApiUrl,
   },
 
   // Disable problematic features for static export

@@ -1,72 +1,70 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { Plus, Gift, Calendar, Users, Settings, LogOut } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
+import { LogOut, Plus, Sparkles } from 'lucide-react'
 import { useTranslations, useLocale } from '@/i18n/context'
 import { useAuth } from '@/contexts/auth-context'
 import { wishlistsAPI } from '@/lib/api'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 
-
-
+// ===== Types =====
 interface Wishlist {
   id: string
   name: string
   description?: string
   status: string
-  shareUrl: string
-  accessLevel: string
-  expiresAt?: string
-  createdAt: string
   _count: {
     items: number
   }
 }
 
+// ===== Component =====
 export default function Dashboard() {
   const { user, loading: authLoading, signOut } = useAuth()
   const router = useRouter()
-  const [wishlists, setWishlists] = useState<Wishlist[]>([])
-  const [loading, setLoading] = useState(true)
   const t = useTranslations()
   const locale = useLocale()
+  const [wishlists, setWishlists] = useState<Wishlist[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (authLoading) return
-
     if (!user) {
       router.push(`/${locale}/auth/signin`)
       return
     }
 
-    // Fetch user's wishlists
-    const fetchWishlists = async () => {
+    const load = async () => {
       try {
         const data = await wishlistsAPI.getWishlists()
-        setWishlists(data.wishlists || [])
+        setWishlists(data.wishlists ?? [])
       } catch (error) {
-        console.error('Error fetching wishlists:', error)
+        console.error('Failed to load wishlists', error)
       } finally {
         setLoading(false)
       }
     }
 
-    fetchWishlists()
+    load()
   }, [authLoading, user, router, locale])
+
+  const totals = useMemo(() => {
+    const items = wishlists.reduce((sum, wishlist) => sum + wishlist._count.items, 0)
+    const activeCount = wishlists.filter((wishlist) => wishlist.status === 'active').length
+    return { items, activeCount }
+  }, [wishlists])
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex flex-col items-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
-          <p className="text-muted-foreground">{t.common.loading}</p>
-        </div>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-muted-foreground">
+        <div className="size-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <span>{t.common.loading}</span>
       </div>
     )
   }
@@ -75,217 +73,89 @@ export default function Dashboard() {
     return null
   }
 
-  const activeWishlists = wishlists.filter(w => w.status === 'active')
-  const fulfilledWishlists = wishlists.filter(w => w.status === 'fulfilled')
-  const canceledWishlists = wishlists.filter(w => w.status === 'canceled')
-
-  const totalItems = wishlists.reduce((sum, w) => sum + w._count.items, 0)
-
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-card shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <Gift className="h-8 w-8 text-primary mr-3" />
-              <h1 className="text-xl font-semibold text-foreground">
-                darujmi.sk
-              </h1>
-            </div>
-
-            <div className="flex items-center space-x-4">
-              <ThemeToggle />
-              <LanguageSwitcher />
-              <span className="text-sm text-muted-foreground">
-                {t.dashboard.welcome}, {user?.name || user?.email}
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={signOut}
-              >
-                <LogOut className="h-4 w-4 mr-1" />
-                {t.auth.signOut}
-              </Button>
-            </div>
-          </div>
+    <div className="min-h-screen px-4 py-10">
+      <header className="mx-auto flex w-full max-w-5xl flex-col gap-4 rounded-3xl bg-white/80 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground">darujmi</p>
+          <h1 className="text-2xl font-semibold text-foreground">
+            {t.dashboard.welcome}, {user.name || user.email}
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ThemeToggle />
+          <LanguageSwitcher />
+          <Button variant="ghost" size="sm" onClick={signOut}>
+            <LogOut className="mr-2 size-4" />
+            {t.auth.signOut}
+          </Button>
+          <Button size="sm" onClick={() => router.push(`/${locale}/wishlists/new`)}>
+            <Plus className="mr-2 size-4" />
+            {t.dashboard.actions.createWishlist}
+          </Button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <Gift className="h-8 w-8 text-green-600" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-muted-foreground">{t.dashboard.stats.activeLists}</p>
-                  <p className="text-2xl font-semibold text-foreground">{activeWishlists.length}</p>
-                </div>
-              </div>
-            </CardContent>
+      <main className="mx-auto mt-10 w-full max-w-5xl space-y-8">
+        <section className="grid gap-4 sm:grid-cols-3">
+          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-primary text-primary-foreground p-5 shadow-md">
+            <span className="text-xs uppercase tracking-[0.4em] opacity-80">Lists</span>
+            <strong className="text-3xl">{wishlists.length}</strong>
           </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <Calendar className="h-8 w-8 text-blue-600" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-muted-foreground">{t.dashboard.stats.totalItems}</p>
-                  <p className="text-2xl font-semibold text-foreground">{totalItems}</p>
-                </div>
-              </div>
-            </CardContent>
+          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm">
+            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground">Items</span>
+            <strong className="text-3xl text-foreground">{totals.items}</strong>
           </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <Users className="h-8 w-8 text-purple-600" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-muted-foreground">{t.dashboard.stats.fulfilled}</p>
-                  <p className="text-2xl font-semibold text-foreground">{fulfilledWishlists.length}</p>
-                </div>
-              </div>
-            </CardContent>
+          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm">
+            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground">Active</span>
+            <strong className="text-3xl text-foreground">{totals.activeCount}</strong>
           </Card>
+        </section>
 
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <Settings className="h-8 w-8 text-muted-foreground" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-muted-foreground">{t.dashboard.stats.totalLists}</p>
-                  <p className="text-2xl font-semibold text-foreground">{wishlists.length}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Active Wishlists */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">{t.dashboard.sections.activeWishlists}</h2>
-            <Button onClick={() => router.push(`/${locale}/wishlists/new`)}>
-              <Plus className="h-4 w-4 mr-2" />
-              {t.dashboard.actions.createWishlist}
-            </Button>
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Sparkles className="size-4 text-primary" />
+            <span>{wishlists.length ? 'Tap a list to open it' : t.dashboard.empty.description}</span>
           </div>
 
-          {activeWishlists.length === 0 ? (
-            <Card className="p-12 text-center">
-              <CardContent>
-                <Gift className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <CardTitle className="text-lg mb-2">{t.dashboard.empty.title}</CardTitle>
-                <CardDescription className="mb-6 max-w-sm mx-auto">
-                  {t.dashboard.empty.description}
-                </CardDescription>
-                <Button onClick={() => router.push(`/${locale}/wishlists/new`)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t.dashboard.actions.createFirstWishlist}
-                </Button>
-              </CardContent>
+          {wishlists.length === 0 ? (
+            <Card className="rounded-2xl border-dashed border-muted p-10 text-center">
+              <p className="text-lg font-medium text-foreground">{t.dashboard.empty.title}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t.dashboard.empty.description}</p>
+              <Button className="mt-6" onClick={() => router.push(`/${locale}/wishlists/new`)}>
+                <Plus className="mr-2 size-4" />
+                {t.dashboard.actions.createFirstWishlist}
+              </Button>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {activeWishlists.map((wishlist) => (
-                <Card key={wishlist.id} className="hover:shadow-md transition-shadow cursor-pointer">
-                  <Link href={`/${locale}/wishlists/${wishlist.id}`}>
-                    <CardHeader>
-                      <CardTitle className="text-lg">{wishlist.name}</CardTitle>
+            <div className="grid gap-4">
+              {wishlists.map((wishlist) => (
+                <Link
+                  key={wishlist.id}
+                  href={`/${locale}/wishlists/${wishlist.id}`}
+                  className="group rounded-3xl border border-border bg-white/80 p-5 transition hover:border-primary/40 hover:bg-white"
+                >
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-lg font-semibold text-foreground">{wishlist.name}</p>
                       {wishlist.description && (
-                        <CardDescription className="line-clamp-2">{wishlist.description}</CardDescription>
+                        <p className="text-sm text-muted-foreground line-clamp-2">{wishlist.description}</p>
                       )}
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-                        <span>{wishlist._count.items} {wishlist._count.items === 1 ? t.wishlist.item : t.wishlist.items}</span>
-                        <span className="capitalize">{t.wishlist.accessLevels[wishlist.accessLevel as keyof typeof t.wishlist.accessLevels] || wishlist.accessLevel}</span>
-                      </div>
-
-                      {wishlist.expiresAt && (
-                        <div className="text-sm text-muted-foreground mb-4">
-                          Expires: {new Date(wishlist.expiresAt).toLocaleDateString()}
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="default">Active</Badge>
-                        {wishlist.accessLevel === 'private' && (
-                          <Badge variant="destructive">Private</Badge>
-                        )}
-                        {wishlist.accessLevel === 'protected' && (
-                          <Badge variant="secondary">Protected</Badge>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Link>
-                </Card>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="capitalize">
+                        {wishlist.status}
+                      </Badge>
+                      <Badge variant="outline">
+                        {wishlist._count.items} {wishlist._count.items === 1 ? t.wishlist.item : t.wishlist.items}
+                      </Badge>
+                    </div>
+                  </div>
+                </Link>
               ))}
             </div>
           )}
-        </div>
-
-        {/* Other Lists */}
-        {(fulfilledWishlists.length > 0 || canceledWishlists.length > 0) && (
-          <div className="space-y-8">
-            {fulfilledWishlists.length > 0 && (
-              <div>
-                <h2 className="text-lg font-medium text-foreground mb-4">Fulfilled Wishlists</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {fulfilledWishlists.map((wishlist) => (
-                    <Card key={wishlist.id} className="opacity-75">
-                      <CardHeader>
-                        <CardTitle className="text-lg text-muted-foreground">{wishlist.name}</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">{wishlist._count.items} items</span>
-                          <Badge variant="default" className="bg-green-100 text-green-800 hover:bg-green-100">
-                            Fulfilled
-                          </Badge>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {canceledWishlists.length > 0 && (
-              <div>
-                <h2 className="text-lg font-medium text-foreground mb-4">Canceled Wishlists</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {canceledWishlists.map((wishlist) => (
-                    <Card key={wishlist.id} className="opacity-50">
-                      <CardHeader>
-                        <CardTitle className="text-lg text-muted-foreground">{wishlist.name}</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">{wishlist._count.items} items</span>
-                          <Badge variant="secondary">Canceled</Badge>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        </section>
       </main>
     </div>
   )

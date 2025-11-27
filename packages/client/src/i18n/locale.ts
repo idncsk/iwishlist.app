@@ -2,6 +2,13 @@ import { match as matchLocale } from '@formatjs/intl-localematcher'
 import Negotiator from 'negotiator'
 import { i18n, type Locale } from './config'
 
+export const normalizeLocale = (value?: string | null): Locale => {
+  if (value && i18n.locales.includes(value as Locale)) {
+    return value as Locale
+  }
+  return i18n.defaultLocale
+}
+
 export function getLocale(request: Request): Locale {
   // Get languages from Accept-Language header
   const negotiatorHeaders: Record<string, string> = {}
@@ -13,13 +20,12 @@ export function getLocale(request: Request): Locale {
 
   const languages = new Negotiator({ headers: negotiatorHeaders }).languages()
 
-  try {
-    // Match with supported locales - if Slovak is preferred, use it as default
-    return matchLocale(languages, i18n.locales, i18n.defaultLocale) as Locale
-  } catch (error) {
-    // Fallback to default locale if matching fails
-    return i18n.defaultLocale
-  }
+    try {
+      // Match with supported locales - if Slovak is preferred, use it as default
+      return matchLocale(languages, i18n.locales, i18n.defaultLocale) as Locale
+    } catch {
+      return i18n.defaultLocale
+    }
 }
 
 export function getLocaleFromPathname(pathname: string): Locale | null {

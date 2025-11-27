@@ -1,152 +1,85 @@
 'use client'
 
 import Link from 'next/link'
+import { Gift, Sparkles, Shield } from 'lucide-react'
 import { useI18n } from '@/i18n/context'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Gift, Users, Shield, Sparkles } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-
-
+// ===== Component =====
 export default function HomePage() {
   const { dict, locale } = useI18n()
 
+  const tiles = [
+    {
+      icon: Gift,
+      title: dict.home.features.easyCreation.title,
+      description: dict.home.features.easyCreation.description,
+    },
+    {
+      icon: Sparkles,
+      title: dict.home.features.simpleSharing.title,
+      description: dict.home.features.simpleSharing.description,
+    },
+    {
+      icon: Shield,
+      title: dict.home.features.privacyProtected.title,
+      description: dict.home.features.privacyProtected.description,
+    },
+  ]
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header Controls */}
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+    <div className="relative min-h-screen overflow-hidden px-4">
+      <div className="absolute right-6 top-6 z-10 flex items-center gap-2">
         <ThemeToggle />
         <LanguageSwitcher />
       </div>
 
-      {/* Hero Section */}
-      <section className="relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="pt-20 pb-16 text-center lg:pt-32">
-            <h1 className="mx-auto max-w-4xl font-display text-5xl font-medium tracking-tight text-foreground sm:text-7xl">
-              {dict.home.hero.title}
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg tracking-tight text-muted-foreground">
-              {dict.home.hero.subtitle}
-            </p>
-            <div className="mt-10 flex justify-center gap-x-6">
-              <Button asChild size="lg">
-                <Link href={`/${locale}/auth/signup`}>
-                  {dict.home.hero.getStarted}
-                </Link>
-              </Button>
-              <Button variant="outline" size="lg" asChild>
-                <Link href={`/${locale}/auth/signin`}>
-                  {dict.auth.signIn}
-                </Link>
-              </Button>
-            </div>
+      <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center text-center gap-16 py-16">
+        <div className="space-y-6">
+          <p className="text-xs uppercase tracking-[0.6em] text-muted-foreground">
+            {dict.home.hero.title}
+          </p>
+          <h1 className="text-balance text-4xl font-semibold text-foreground sm:text-5xl">
+            {dict.home.hero.subtitle}
+          </h1>
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link href={`/${locale}/auth/signup`}>{dict.home.hero.getStarted}</Link>
+            </Button>
+            <Button asChild variant="ghost" size="lg" className="w-full sm:w-auto border border-border">
+              <Link href={`/${locale}/auth/signin`}>{dict.auth.signIn}</Link>
+            </Button>
           </div>
         </div>
-      </section>
 
-      {/* Features Section */}
-      <section className="py-24 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-base font-semibold tracking-wide text-primary uppercase">
-              {dict.home.features.title}
-            </h2>
-            <p className="mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
-              {dict.home.features.subtitle}
-            </p>
-            <p className="mt-4 max-w-2xl text-xl text-muted-foreground lg:mx-auto">
-              {dict.home.features.description}
-            </p>
-          </div>
-
-          <div className="mt-20">
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-2">
-              <Card className="relative">
-                <CardHeader>
-                  <div className="flex items-center space-x-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary">
-                      <Gift className="h-6 w-6 text-primary-foreground" />
-                    </div>
-                    <CardTitle>{dict.home.features.easyCreation.title}</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base">
-                    {dict.home.features.easyCreation.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-
-              <Card className="relative">
-                <CardHeader>
-                  <div className="flex items-center space-x-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary">
-                      <Users className="h-6 w-6 text-primary-foreground" />
-                    </div>
-                    <CardTitle>{dict.home.features.simpleSharing.title}</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base">
-                    {dict.home.features.simpleSharing.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-
-              <Card className="relative">
-                <CardHeader>
-                  <div className="flex items-center space-x-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary">
-                      <Shield className="h-6 w-6 text-primary-foreground" />
-                    </div>
-                    <CardTitle>{dict.home.features.privacyProtected.title}</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base">
-                    {dict.home.features.privacyProtected.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-
-              <Card className="relative">
-                <CardHeader>
-                  <div className="flex items-center space-x-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary">
-                      <Sparkles className="h-6 w-6 text-primary-foreground" />
-                    </div>
-                    <CardTitle>{dict.home.features.noSurprises.title}</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base">
-                    {dict.home.features.noSurprises.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+        <div className="grid w-full gap-4 sm:grid-cols-3">
+          {tiles.map((tile) => (
+            <Card key={tile.title} className="bg-white/80 backdrop-blur border-none shadow-sm">
+              <CardHeader className="flex flex-row items-center gap-3">
+                <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <tile.icon className="size-4" />
+                </div>
+                <CardTitle className="text-left text-base font-semibold">
+                  {tile.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="text-left text-sm leading-relaxed text-muted-foreground">
+                  {tile.description}
+                </CardDescription>
+              </CardContent>
+            </Card>
+          ))}
         </div>
-      </section>
 
-      {/* Footer */}
-      <footer className="bg-background border-t">
-        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 md:flex md:items-center md:justify-between lg:px-8">
-          <div className="flex justify-center space-x-6 md:order-2">
-            <p className="text-base text-muted-foreground">
-              {dict.home.footer.madeWith}
-            </p>
-          </div>
-          <div className="mt-8 md:mt-0 md:order-1">
-            <p className="text-center text-base text-muted-foreground">
-              {dict.home.footer.copyright}
-            </p>
-          </div>
-        </div>
-      </footer>
+        <footer className="space-y-2 text-sm text-muted-foreground">
+          <p>{dict.home.footer.madeWith}</p>
+          <p>{dict.home.footer.copyright}</p>
+        </footer>
+      </main>
     </div>
   )
 }

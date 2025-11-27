@@ -30,33 +30,33 @@
     "accountCreated": "Account created successfully",
     "welcome": "Welcome"
   },
-  "home": {
-    "hero": {
-      "title": "Share your dream gifts",
-      "subtitle": "Create and share gift wishlists with friends and family. Let them know exactly what you'd love to receive, and avoid duplicate or unwanted presents.",
-      "getStarted": "Get started"
-    },
-    "features": {
-      "title": "Features",
-      "subtitle": "Everything you need for perfect gifting",
-      "description": "Simple, secure, and delightful. Our platform makes gift-giving stress-free for everyone.",
-      "easyCreation": {
-        "title": "Easy Wishlist Creation",
-        "description": "Create beautiful wishlists in minutes. Add items with descriptions, priorities, and reference links."
+    "home": {
+      "hero": {
+        "title": "gentle gifting",
+        "subtitle": "One clean wishlist for everything you actually want.",
+        "getStarted": "Get started"
       },
-      "simpleSharing": {
-        "title": "Simple Sharing",
-        "description": "Share your lists with a simple link. Your friends can view and claim items anonymously."
+      "features": {
+        "title": "Highlights",
+        "subtitle": "Simple by default",
+        "description": "No fluff. Just a tidy list you can share.",
+        "easyCreation": {
+          "title": "Quick setup",
+          "description": "Add the essentials and move on."
+        },
+        "simpleSharing": {
+          "title": "Share a link",
+          "description": "Send it anywhere, copy once."
+        },
+        "privacyProtected": {
+          "title": "Stay in control",
+          "description": "Only people with the link can peek."
+        },
+        "noSurprises": {
+          "title": "No repeats",
+          "description": "Friends know what's still free."
+        }
       },
-      "privacyProtected": {
-        "title": "Privacy Protected",
-        "description": "Anonymous gift claiming means you won't know who's getting what until the big day."
-      },
-      "noSurprises": {
-        "title": "No Surprises Ruined",
-        "description": "Avoid duplicate gifts and ensure everyone gets something they truly want."
-      }
-    },
     "footer": {
       "madeWith": "Made with ❤️ for better gift-giving",
       "copyright": "© 2024 darujmi.sk. All rights reserved."
