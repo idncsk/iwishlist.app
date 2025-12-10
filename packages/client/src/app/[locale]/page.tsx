@@ -3,8 +3,6 @@
 import Link from 'next/link'
 import { Gift, Sparkles, Shield } from 'lucide-react'
 import { useI18n } from '@/i18n/context'
-import { LanguageSwitcher } from '@/components/language-switcher'
-import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -31,13 +29,8 @@ export default function HomePage() {
   ]
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4">
-      <div className="absolute right-6 top-6 z-10 flex items-center gap-2">
-        <ThemeToggle />
-        <LanguageSwitcher />
-      </div>
-
-      <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center text-center gap-16 py-16">
+    <div className="relative min-h-[calc(100vh-6rem)] overflow-hidden px-4">
+      <main className="mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-16 py-16 text-center">
         <div className="space-y-6">
           <p className="text-xs uppercase tracking-[0.6em] text-muted-foreground flex items-center justify-center gap-2">
             {dict.home.hero.title}

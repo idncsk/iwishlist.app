@@ -147,6 +147,15 @@
       "wishlistNamePlaceholder": "e.g., Sarah's Birthday Wishlist",
       "description": "Description",
       "descriptionPlaceholder": "Optional: Add context about the occasion or preferences...",
+      "occasion": "Occasion",
+      "occasionPlaceholder": "Optional: Choose an occasion",
+      "occasions": {
+        "birthday": "Birthday",
+        "wedding": "Wedding",
+        "baby": "Baby shower",
+        "christmas": "Christmas",
+        "other": "Other"
+      },
       "expirationDate": "Expiration Date",
       "expirationDateHelper": "Optional: When should this list expire?",
       "privacyAccess": {
@@ -186,7 +195,7 @@
       "creating": "Creating...",
       "validation": {
         "nameRequired": "Wishlist name is required",
-        "nameMaxLength": "Name must be 256 characters or less",
+        "nameMaxLength": "Name must be 64 characters or less",
         "descriptionMaxLength": "Description must be 256 characters or less",
         "passwordRequired": "Password is required for protected and private lists",
         "itemsRequired": "At least one item with a title is required",
@@ -209,7 +218,21 @@
       "confirmClose": "Are you sure you want to close this wishlist?",
       "passwordRequired": "Password required to access this wishlist",
       "invalidPassword": "Invalid password",
-      "loginRequired": "Please log in to claim items"
+      "loginRequired": "Please log in to claim items",
+      "notFound": "This wishlist is no longer available"
+    },
+    "share": {
+      "title": "Share this list",
+      "description": "Copy the link or send it directly to your people.",
+      "email": "Email",
+      "facebook": "Facebook",
+      "twitter": "Twitter / X",
+      "whatsapp": "WhatsApp",
+      "qrCode": "QR code",
+      "qrHint": "Ask friends to scan this to open the wishlist.",
+      "emailSubject": "Wishlist invite for",
+      "emailBody": "Here's my wishlist—pick anything you like:",
+      "message": "Take a look at my wishlist:"
     }
   },
   "common": {

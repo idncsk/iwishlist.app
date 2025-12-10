@@ -29,6 +29,7 @@ model Wishlist {
   id          String   @id @default(cuid())
   name        String   // Max 256 chars (enforced in app logic)
   description String?  // Max 256 chars (enforced in app logic)
+  occasion    String?
   shareUrl    String   @unique // Short, secure URL for sharing
   status      String   @default("active") // active, fulfilled, canceled
   accessLevel String   @default("public") // public, protected, private

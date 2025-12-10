@@ -160,6 +160,15 @@ export interface Dictionary {
       wishlistNamePlaceholder: string
       description: string
       descriptionPlaceholder: string
+      occasion: string
+      occasionPlaceholder: string
+      occasions: {
+        birthday: string
+        wedding: string
+        baby: string
+        christmas: string
+        other: string
+      }
       expirationDate: string
       expirationDateHelper: string
       privacyAccess: {
@@ -206,7 +215,6 @@ export interface Dictionary {
         itemTitleRequired: string
         itemTitleMaxLength: string
         itemDescriptionMaxLength: string
-        itemDescriptionMaxLength: string
         invalidUrl: string
         tooManyItems: string
       }
@@ -224,6 +232,20 @@ export interface Dictionary {
       passwordRequired: string
       invalidPassword: string
       loginRequired: string
+      notFound: string
+    }
+    share: {
+      title: string
+      description: string
+      email: string
+      facebook: string
+      twitter: string
+      whatsapp: string
+      qrCode: string
+      qrHint: string
+      emailSubject: string
+      emailBody: string
+      message: string
     }
   }
 

@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { i18n } from './src/i18n/config'
-import { getLocale, getLocaleFromPathname } from './src/i18n/locale'
+import { getLocale } from './src/i18n/locale'
+
+const legacyLocaleMap: Record<string, string> = {
+  sk_SK: 'sk',
+  en_US: 'en',
+}
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
@@ -10,6 +15,22 @@ export function middleware(request: NextRequest) {
   if (pathname.startsWith('/api/') ||
       pathname.startsWith('/_next/') ||
       pathname.includes('.')) {
+    return NextResponse.next()
+  }
+
+  // Redirect old locale slugs (sk_SK -> sk, en_US -> en)
+  const legacyEntry = Object.entries(legacyLocaleMap).find(
+    ([legacy]) => pathname === `/${legacy}` || pathname.startsWith(`/${legacy}/`),
+  )
+
+  if (legacyEntry) {
+    const [legacy, next] = legacyEntry
+    const suffix = pathname.slice(legacy.length + 1)
+    const normalizedPath = suffix ? `/${next}/${suffix.replace(/^\/+/, '')}` : `/${next}`
+    return NextResponse.redirect(new URL(normalizedPath, request.url))
+  }
+
+  if (pathname === '/list' || pathname.startsWith('/list/')) {
     return NextResponse.next()
   }
 

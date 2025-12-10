@@ -17,17 +17,21 @@ export function LanguageSwitcher() {
 
   return (
     <div className="flex items-center space-x-2">
-      {i18n.locales.map((locale) => (
-        <Button
-          key={locale}
-          onClick={() => switchLanguage(locale)}
-          variant={currentLocale === locale ? 'default' : 'ghost'}
-          size="sm"
-          className="text-xs font-medium"
-        >
-          {locale.toUpperCase()}
-        </Button>
-      ))}
+      {i18n.locales.map((locale) => {
+        const isActive = currentLocale === locale
+        return (
+          <Button
+            key={locale}
+            onClick={() => switchLanguage(locale)}
+            variant={isActive ? 'outline' : 'ghost'}
+            size="sm"
+            className="text-xs font-semibold"
+            aria-pressed={isActive}
+          >
+            {locale}
+          </Button>
+        )
+      })}
     </div>
   )
 }

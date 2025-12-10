@@ -117,6 +117,7 @@ export const wishlistsAPI = {
   createWishlist(payload: {
     name: string
     description?: string
+    occasion?: string
     expiresAt?: string
     accessLevel: 'public' | 'protected' | 'private'
     password?: string

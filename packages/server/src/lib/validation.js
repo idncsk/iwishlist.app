@@ -13,12 +13,15 @@ const signinSchema = z.object({
 });
 
 // Wishlist validation schemas
+const dateRegex = /^\d{4}-\d{2}-\d{2}$/
+
 const createWishlistSchema = z.object({
-  name: z.string().min(1, 'Wishlist name is required').max(256, 'Name too long'),
+  name: z.string().min(1, 'Wishlist name is required').max(64, 'Name too long'),
   description: z.string().max(256, 'Description too long').optional(),
+  occasion: z.enum(['birthday', 'wedding', 'baby', 'christmas', 'other']).optional(),
   accessLevel: z.enum(['public', 'protected', 'private']).default('public'),
   password: z.string().optional(),
-  expiresAt: z.string().datetime().optional(),
+  expiresAt: z.string().regex(dateRegex, 'Invalid date (use YYYY-MM-DD)').optional(),
   items: z.array(z.object({
     title: z.string().min(1, 'Item title is required').max(128, 'Title too long'),
     description: z.string().max(2048, 'Description too long').optional(),
@@ -28,11 +31,12 @@ const createWishlistSchema = z.object({
 });
 
 const updateWishlistSchema = z.object({
-  name: z.string().min(1, 'Wishlist name is required').max(256, 'Name too long').optional(),
+  name: z.string().min(1, 'Wishlist name is required').max(64, 'Name too long').optional(),
   description: z.string().max(256, 'Description too long').optional(),
+  occasion: z.enum(['birthday', 'wedding', 'baby', 'christmas', 'other']).optional(),
   accessLevel: z.enum(['public', 'protected', 'private']).optional(),
   password: z.string().optional(),
-  expiresAt: z.string().datetime().optional(),
+  expiresAt: z.string().regex(dateRegex, 'Invalid date (use YYYY-MM-DD)').optional(),
   status: z.enum(['active', 'fulfilled', 'canceled']).optional(),
 });
 

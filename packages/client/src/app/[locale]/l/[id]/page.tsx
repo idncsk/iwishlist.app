@@ -17,8 +17,8 @@ export default function ShortWishlistPage() {
   }, [id, locale, router])
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="text-muted-foreground">Redirecting...</div>
+    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center text-muted-foreground">
+      Redirecting...
     </div>
   )
 }
