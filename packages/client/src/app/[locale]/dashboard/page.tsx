@@ -75,11 +75,22 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen px-4 py-10">
+      {/* Christmas decorations */}
+      <div className="pointer-events-none fixed left-4 top-4 z-0 text-5xl opacity-15 animate-pulse" style={{ animationDuration: '3s' }}>
+        🎄
+      </div>
+      <div className="pointer-events-none fixed right-4 top-4 z-0 text-4xl opacity-15 animate-pulse" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}>
+        🎁
+      </div>
+      
       <header className="mx-auto flex w-full max-w-5xl flex-col gap-4 rounded-3xl bg-white/80 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground">darujmi</p>
+          <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground flex items-center gap-2">
+            <span className="inline-block text-base">🎅</span>
+            darujmi
+          </p>
           <h1 className="text-2xl font-semibold text-foreground">
-            {t.dashboard.welcome}, {user.name || user.email}
+            {t.dashboard.welcome}, {user.name || user.email} 🎄
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -89,25 +100,31 @@ export default function Dashboard() {
             <LogOut className="mr-2 size-4" />
             {t.auth.signOut}
           </Button>
-          <Button size="sm" onClick={() => router.push(`/${locale}/wishlists/new`)}>
+          <Button size="sm" onClick={() => router.push(`/${locale}/wishlists/new`)} className="shadow-md">
             <Plus className="mr-2 size-4" />
-            {t.dashboard.actions.createWishlist}
+            {t.dashboard.actions.createWishlist} 🎁
           </Button>
         </div>
       </header>
 
       <main className="mx-auto mt-10 w-full max-w-5xl space-y-8">
         <section className="grid gap-4 sm:grid-cols-3">
-          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-primary text-primary-foreground p-5 shadow-md">
-            <span className="text-xs uppercase tracking-[0.4em] opacity-80">Lists</span>
+          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-primary text-primary-foreground p-5 shadow-md hover:shadow-lg transition-shadow">
+            <span className="text-xs uppercase tracking-[0.4em] opacity-80 flex items-center gap-2">
+              🎁 Lists
+            </span>
             <strong className="text-3xl">{wishlists.length}</strong>
           </Card>
-          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm">
-            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground">Items</span>
+          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm hover:shadow-md transition-shadow">
+            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-2">
+              ⭐ Items
+            </span>
             <strong className="text-3xl text-foreground">{totals.items}</strong>
           </Card>
-          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm">
-            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground">Active</span>
+          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm hover:shadow-md transition-shadow">
+            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-2">
+              ✨ Active
+            </span>
             <strong className="text-3xl text-foreground">{totals.activeCount}</strong>
           </Card>
         </section>

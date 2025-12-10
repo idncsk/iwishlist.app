@@ -105,8 +105,7 @@ router.post('/signin', validateBody(signinSchema), async (req, res) => {
     });
 
     // Remove password from response
-    const userWithoutPassword = { ...user };
-    delete userWithoutPassword.password;
+    const { password: _, ...userWithoutPassword } = user;
 
     res.json({
       message: 'Signed in successfully',
