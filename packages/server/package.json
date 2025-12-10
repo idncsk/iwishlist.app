@@ -1,7 +1,7 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "Backend API for darujmi.sk wishlist application",
+  "description": "Backend API for iwishlist application",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",

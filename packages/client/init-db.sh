@@ -1,7 +1,7 @@
 #!/bin/bash
-# Database initialization script for darujmi.sk
+# Database initialization script for iwishlist
 
-echo "🚀 Initializing darujmi.sk database..."
+echo "🚀 Initializing iwishlist database..."
 
 # Copy environment file if it doesnt exist
 if [ ! -f .env ]; then

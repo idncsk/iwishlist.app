@@ -1,0 +1,62 @@
+# Fundamental Principles
+
+- Write clean, simple, readable code (simplicity is the ultimate sophistication)
+- Implement features in the simplest possible way
+- Use clear, consistent naming
+- Think thoroughly before coding, always consider multiple suitable options how to achieve a given goal and explain why you think the one you chose is preferred
+- Provide improvement suggestions or technologies you think would fit better to solve a given problem
+
+# Error handling
+
+- Consider multiple possible causes before concluding a solution
+- Suggested changes should be aligned with the rest of the code
+- If you have no or not enough data on a error, ask the user to search on the internet
+
+# Project Overview
+
+- We are building a simple gift-management application in PHP8.3 + MySQL/MariaDB with shadcn as the frontent design called "daruj mi"
+- Website is hosted at a standard webhosting provider with the public folder in /var/www/darujmi.sk/web, private folder in /var/www/darujmi.sk/private
+- Hosting is using Apache2 with .htaccess support and mod_rewrite / mod_proxy already enabled
+
+# Project Use-case
+
+Lets say xmas is knocking on the door, visits to family and friends already scheduled and time for the inavoidable - thinking about what to buy as gift for them - getting shorter
+- darujmi.sk should be a simple solution for that struggle
+- Our test user John Doe registers to darujmi.sk, 
+  - the only thing he needs is a valid email address and a password or
+  - a google or facebook or twitter/X account for oauth logins(we only need his email address internally)
+- He creates a new wish list by entering a (mandatory) wishlist name and a (mandatory) expiration date + time(lets say 24.12.2025)
+- Optionally, he can add  a max 256 char description and set the list access level
+  - the following access controls should be implemented:
+    - public (default, all with the link can read, only logged-in users can select an item)
+    - public + protected (all with the link can read, only logged-in users with the list password can select)
+    - private (only users with the list password can read and select an item)
+- He can now start listing all items he would like to get for xmas; being a practical guy his list may contain the following:
+  - 230V Proximity sensor wall socket (he can optionally add a 2048 character description to each item)
+  - Book about electrical engineering
+  - Feynmen lectures in english
+  - new bike LED light
+  - .. 10-15 additional items
+- Creating a list will create a easily typeable random url - for example darujmi.sk/c2a9b1 
+- This url can then be shared via email, facebook, twitter - buttons should be under each list
+- A logged-in user can take ownership of a single item from the list
+  - no information about who picked what is ever shared with the list creator
+- Item that was already picked by someone is marked accordingly (greyed-out for example) and is not selectable by other users
+- Wish list will automatically set its status to "done" once expired, wishlitst controlls: 
+  - Create
+  - Update
+  - Set access level
+  - Set as expired (maybe a better name would be appropriate here)
+  - Remove
+
+# Optional? features
+
+- We could store a history what items were picked for what user/list for each user account
+- We could keep a history of all wish lists
+
+# App internals
+
+- Lets keep things minimal on the frontend, we should use a lightweight UI framework with a white / paper-like look(shadcn)
+- On the backend, we can use PHP8.3 with a standard  mysql/mariadb database 
+- App should be as simple as possible but secure enough to avoid any blunders
+- It should do one thing and one thing only, manage a list of gift wishes that your close fammily and friends can anonymously pick so that you won't get a 4rth history book you did not wish for :)

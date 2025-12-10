@@ -2,6 +2,8 @@ import type { ReactNode } from "react"
 import { getDictionary } from "@/i18n/get-dictionary"
 import { I18nProvider } from "@/i18n/context"
 import { normalizeLocale } from "@/i18n/locale"
+import { Snowfall } from "@/components/snowfall"
+import { FooterScenery } from "@/components/footer-scenery"
 
 interface LocaleLayoutProps {
   children: ReactNode
@@ -18,7 +20,11 @@ export default async function LocaleLayout({
 
   return (
     <I18nProvider locale={locale} dict={dict}>
-      {children}
+      <Snowfall />
+      <div className="relative z-10 min-h-screen pb-48">
+        {children}
+      </div>
+      <FooterScenery />
     </I18nProvider>
   )
 }

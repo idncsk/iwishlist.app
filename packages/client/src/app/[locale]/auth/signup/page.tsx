@@ -58,7 +58,7 @@ export default function SignUp() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-white/80 to-transparent px-4 py-10">
       <div className="mx-auto w-full max-w-md rounded-3xl bg-white/90 p-8 shadow-sm">
-        <p className="text-center text-xs uppercase tracking-[0.4em] text-muted-foreground">darujmi</p>
+        <p className="text-center text-xs uppercase tracking-[0.4em] text-muted-foreground">iwishlist</p>
         <h1 className="mt-3 text-center text-3xl font-semibold text-foreground">{t.auth.signUp}</h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">
           {t.auth.or}{' '}

@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-# darujmi.sk - Docker Deployment Script
+# iwishlist - Docker Deployment Script
 # Run as: ./scripts/setup-docker.sh
 
-echo "🎁 Setting up darujmi.sk with Docker..."
+echo "🎁 Setting up iwishlist with Docker..."
 
 # Colors for output
 RED='\033[0;31m'
@@ -14,7 +14,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-DOMAIN="${DOMAIN:-darujmi.sk}"
+DOMAIN="${DOMAIN:-iwishlist.sk}"
 JWT_SECRET="${JWT_SECRET:-$(openssl rand -base64 32)}"
 PORT="${PORT:-8000}"
 MODE="${MODE:-production}"

@@ -13,9 +13,9 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Configuration
-APP_USER="${APP_USER:-darujmi}"
-APP_DIR="${APP_DIR:-/var/www/darujmi.sk}"
-DOMAIN="${DOMAIN:-darujmi.sk}"
+APP_USER="${APP_USER:-iwishlist}"
+APP_DIR="${APP_DIR:-/var/www/iwishlist}"
+DOMAIN="${DOMAIN:-iwishlist.sk}"
 NODE_VERSION="${NODE_VERSION:-18}"
 PORT="${PORT:-3001}"
 
@@ -28,7 +28,7 @@ echo ""
 
 # Check if running as root
 if [[ $EUID -ne 0 ]]; then
-   echo -e "${RED}This script must be run as root (use sudo)${NC}" 
+   echo -e "${RED}This script must be run as root (use sudo)${NC}"
    exit 1
 fi
 
@@ -186,7 +186,7 @@ cat > /etc/nginx/sites-available/$DOMAIN <<'NGINXCONF'
 server {
     listen 80;
     server_name DOMAIN_PLACEHOLDER;
-    
+
     # Rate limiting
     limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
     limit_req_zone $binary_remote_addr zone=web_limit:10m rate=30r/s;

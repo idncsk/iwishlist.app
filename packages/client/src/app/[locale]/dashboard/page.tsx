@@ -82,12 +82,12 @@ export default function Dashboard() {
       <div className="pointer-events-none fixed right-4 top-4 z-0 text-4xl opacity-15 animate-pulse" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}>
         🎁
       </div>
-      
+
       <header className="mx-auto flex w-full max-w-5xl flex-col gap-4 rounded-3xl bg-white/80 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground flex items-center gap-2">
             <span className="inline-block text-base">🎅</span>
-            darujmi
+            iwishlist
           </p>
           <h1 className="text-2xl font-semibold text-foreground">
             {t.dashboard.welcome}, {user.name || user.email} 🎄

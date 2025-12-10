@@ -1,6 +1,6 @@
 # Deployment Scripts
 
-One-command deployment scripts for darujmi.sk wishlist app.
+One-command deployment scripts for iwishlist app.
 
 ## Ubuntu Bare Metal Deployment
 
@@ -29,10 +29,10 @@ sudo DOMAIN=yourdomain.com PORT=3001 ./scripts/setup-ubuntu.sh
 sudo certbot --nginx -d yourdomain.com
 
 # Check services
-sudo systemctl status darujmi-api darujmi-web
+sudo systemctl status iwishlist-api iwishlist-web
 
 # View logs
-sudo journalctl -u darujmi-api -f
+sudo journalctl -u iwishlist-api -f
 ```
 
 ## Docker Deployment

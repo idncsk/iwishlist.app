@@ -14,8 +14,8 @@ function generateToken(payload) {
     JWT_SECRET,
     {
       expiresIn: JWT_EXPIRES_IN,
-      issuer: 'darujmi.sk',
-      audience: 'darujmi.sk'
+      issuer: 'iwishlist',
+      audience: 'iwishlist'
     }
   );
 }
@@ -27,8 +27,8 @@ function generateToken(payload) {
  */
 function verifyToken(token) {
   return jwt.verify(token, JWT_SECRET, {
-    issuer: 'darujmi.sk',
-    audience: 'darujmi.sk'
+    issuer: 'iwishlist',
+    audience: 'iwishlist'
   });
 }
 

@@ -206,6 +206,7 @@ export interface Dictionary {
         itemTitleRequired: string
         itemTitleMaxLength: string
         itemDescriptionMaxLength: string
+        itemDescriptionMaxLength: string
         invalidUrl: string
         tooManyItems: string
       }

@@ -33,7 +33,7 @@ interface StoredAuth {
   token: string | null
 }
 
-const STORAGE_KEY = 'darujmi.auth'
+const STORAGE_KEY = 'iwishlist.auth'
 
 // ===== Storage Helpers =====
 const readStoredAuth = (): StoredAuth | null => {

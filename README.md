@@ -1,4 +1,4 @@
-# Darujmi - Gift Wishlist Application
+# iwishlist - Gift Wishlist Application
 
 A simple, secure, and minimalistic web application for managing personal wish lists and sharing them with friends and family.
 
@@ -7,7 +7,7 @@ A simple, secure, and minimalistic web application for managing personal wish li
 This is a monorepo containing both frontend and backend applications:
 
 ```
-darujmi-wishlist/
+iwishlist/
 ├── packages/
 │   ├── client/              # Frontend Next.js application
 │   │   ├── src/            # Source code
@@ -41,8 +41,8 @@ darujmi-wishlist/
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/idncsk/darujmi.sk.git
-cd darujmi.sk
+git clone https://github.com/idncsk/darujmi.sk.git iwishlist
+cd iwishlist
 ```
 
 2. Install dependencies:
@@ -170,12 +170,12 @@ Builds and runs containerized application with all dependencies.
 
 1. Build the application:
 ```bash
-docker build -t darujmi-wishlist .
+docker build -t iwishlist .
 ```
 
 2. Run the container:
 ```bash
-docker run -p 3000:3000 -p 8000:8000 darujmi-wishlist
+docker run -p 3000:3000 -p 8000:8000 iwishlist
 ```
 
 #### Traditional Deployment

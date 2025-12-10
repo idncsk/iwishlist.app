@@ -1,4 +1,4 @@
-# Multi-stage build for darujmi-wishlist
+# Multi-stage build for iwishlist
 FROM node:18-alpine AS base
 
 # Install ALL dependencies for building

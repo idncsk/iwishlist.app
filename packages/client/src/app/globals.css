@@ -91,55 +91,7 @@
     overflow-x: hidden;
   }
 
-  /* Christmas snowflakes */
-  body::before {
-    content: '❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️';
-    position: fixed;
-    top: -10%;
-    left: 0;
-    width: 100%;
-    font-size: 2rem;
-    opacity: 0.15;
-    animation: snowfall-1 20s linear infinite;
-    pointer-events: none;
-    z-index: 9999;
-    letter-spacing: 5rem;
-  }
-
-  body::after {
-    content: '❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️';
-    position: fixed;
-    top: -10%;
-    left: 0;
-    width: 100%;
-    font-size: 1.5rem;
-    opacity: 0.1;
-    animation: snowfall-2 25s linear infinite 5s;
-    pointer-events: none;
-    z-index: 9999;
-    letter-spacing: 7rem;
-  }
-
-  @keyframes snowfall-1 {
-    0% {
-      transform: translateY(-10vh) translateX(0);
-    }
-    100% {
-      transform: translateY(110vh) translateX(15vw);
-    }
-  }
-
-  @keyframes snowfall-2 {
-    0% {
-      transform: translateY(-10vh) translateX(0) rotate(0deg);
-    }
-    50% {
-      transform: translateY(50vh) translateX(-5vw) rotate(180deg);
-    }
-    100% {
-      transform: translateY(110vh) translateX(8vw) rotate(360deg);
-    }
-  }
+  /* Snowflakes removed in favor of Snowfall component */
 
   /* Subtle sparkle effect */
   @keyframes sparkle {

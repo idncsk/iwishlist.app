@@ -1,4 +1,4 @@
-# darujmi.sk - Gift Wishlist Application
+# iwishlist - Gift Wishlist Application
 
 A simple, secure, and minimalistic web application for managing personal wish lists and sharing them with friends and family. Built with maintainability and ease of use in mind.
 

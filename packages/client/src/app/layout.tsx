@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "darujmi.sk - Gift Wishlist App",
+  title: "iwishlist - Gift Wishlist App",
   description: "A simple, secure gift wishlist application for sharing your wishes with friends and family",
 };
 
