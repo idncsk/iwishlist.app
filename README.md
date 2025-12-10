@@ -146,7 +146,27 @@ The application uses Prisma as the ORM with SQLite as the default database. You 
 
 ## 🚢 Deployment
 
-### Using Docker
+### 🎁 One-Command Deployment (Recommended)
+
+We provide automated deployment scripts for quick setup:
+
+#### Ubuntu/Debian Server
+```bash
+sudo ./scripts/setup-ubuntu.sh
+```
+Installs and configures everything: Node.js, nginx, systemd services, SSL-ready.
+
+#### Docker
+```bash
+./scripts/setup-docker.sh
+```
+Builds and runs containerized application with all dependencies.
+
+**See [scripts/README.md](./scripts/README.md) for detailed deployment instructions and configuration options.**
+
+### Manual Deployment
+
+#### Using Docker
 
 1. Build the application:
 ```bash
@@ -158,7 +178,7 @@ docker build -t darujmi-wishlist .
 docker run -p 3000:3000 -p 8000:8000 darujmi-wishlist
 ```
 
-### Traditional Deployment
+#### Traditional Deployment
 
 1. Build the application:
 ```bash

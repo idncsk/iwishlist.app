@@ -32,6 +32,20 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden px-4">
+      {/* Christmas decorations */}
+      <div className="pointer-events-none fixed left-4 top-4 z-0 text-6xl opacity-20 animate-pulse" style={{ animationDuration: '3s' }}>
+        🎄
+      </div>
+      <div className="pointer-events-none fixed right-4 top-20 z-0 text-5xl opacity-20 animate-pulse" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}>
+        🎁
+      </div>
+      <div className="pointer-events-none fixed left-10 bottom-10 z-0 text-4xl opacity-20 animate-pulse" style={{ animationDuration: '2s', animationDelay: '1s' }}>
+        ⭐
+      </div>
+      <div className="pointer-events-none fixed right-10 bottom-20 z-0 text-5xl opacity-20 animate-pulse" style={{ animationDuration: '2.8s', animationDelay: '0.3s' }}>
+        🎅
+      </div>
+      
       <div className="absolute right-6 top-6 z-10 flex items-center gap-2">
         <ThemeToggle />
         <LanguageSwitcher />
@@ -39,8 +53,10 @@ export default function HomePage() {
 
       <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center text-center gap-16 py-16">
         <div className="space-y-6">
-          <p className="text-xs uppercase tracking-[0.6em] text-muted-foreground">
+          <p className="text-xs uppercase tracking-[0.6em] text-muted-foreground flex items-center justify-center gap-2">
+            <span className="inline-block animate-pulse" style={{ animationDuration: '2s' }}>🎄</span>
             {dict.home.hero.title}
+            <span className="inline-block animate-pulse" style={{ animationDuration: '2s', animationDelay: '1s' }}>🎄</span>
           </p>
           <h1 className="text-balance text-4xl font-semibold text-foreground sm:text-5xl">
             {dict.home.hero.subtitle}
@@ -76,7 +92,11 @@ export default function HomePage() {
         </div>
 
         <footer className="space-y-2 text-sm text-muted-foreground">
-          <p>{dict.home.footer.madeWith}</p>
+          <p className="flex items-center justify-center gap-2">
+            <span className="inline-block animate-pulse" style={{ animationDuration: '1.5s' }}>🎄</span>
+            {dict.home.footer.madeWith}
+            <span className="inline-block animate-pulse" style={{ animationDuration: '1.5s', animationDelay: '0.75s' }}>🎄</span>
+          </p>
           <p>{dict.home.footer.copyright}</p>
         </footer>
       </main>

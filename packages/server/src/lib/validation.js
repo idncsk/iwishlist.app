@@ -73,29 +73,6 @@ function validateBody(schema) {
   };
 }
 
-// Utility function to validate query parameters
-function validateQuery(schema) {
-  return (req, res, next) => {
-    try {
-      const result = schema.safeParse(req.query);
-      if (!result.success) {
-        return res.status(400).json({
-          error: 'Query validation error',
-          details: result.error.errors.map(err => ({
-            field: err.path.join('.'),
-            message: err.message
-          }))
-        });
-      }
-      req.validatedQuery = result.data;
-      next();
-    } catch (error) {
-      console.error('Query validation error:', error);
-      res.status(500).json({ error: 'Internal validation error' });
-    }
-  };
-}
-
 module.exports = {
   signupSchema,
   signinSchema,
@@ -103,6 +80,5 @@ module.exports = {
   updateWishlistSchema,
   createItemSchema,
   claimItemSchema,
-  validateBody,
-  validateQuery
+  validateBody
 };
