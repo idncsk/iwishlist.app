@@ -147,6 +147,15 @@
       "wishlistNamePlaceholder": "napr. Sarinov narodeninový zoznam želaní",
       "description": "Popis",
       "descriptionPlaceholder": "Voliteľné: Pridajte kontext o príležitosti alebo preferenciách...",
+      "occasion": "Príležitosť",
+      "occasionPlaceholder": "Voliteľné: vyberte príležitosť",
+      "occasions": {
+        "birthday": "Narodeniny",
+        "wedding": "Svadba",
+        "baby": "Baby shower",
+        "christmas": "Vianoce",
+        "other": "Iné"
+      },
       "expirationDate": "Dátum expirácie",
       "expirationDateHelper": "Voliteľné: Kedy má tento zoznam vypršať?",
       "privacyAccess": {
@@ -186,7 +195,7 @@
       "creating": "Vytváranie...",
       "validation": {
         "nameRequired": "Názov zoznamu želaní je povinný",
-        "nameMaxLength": "Názov musí mať maximálne 256 znakov",
+        "nameMaxLength": "Názov môže mať najviac 64 znakov",
         "descriptionMaxLength": "Popis musí mať maximálne 256 znakov",
         "passwordRequired": "Pre chránené a súkromné zoznamy je potrebné heslo",
         "itemsRequired": "Aspoň jedna položka s názvom je povinná",
@@ -209,7 +218,21 @@
       "confirmClose": "Ste si istí, že chcete zavrieť tento zoznam želaní?",
       "passwordRequired": "Pre prístup k tomuto zoznamu želaní je potrebné heslo",
       "invalidPassword": "Neplatné heslo",
-      "loginRequired": "Pre rezervovanie položiek sa prosím prihláste"
+      "loginRequired": "Pre rezervovanie položiek sa prosím prihláste",
+      "notFound": "Tento zoznam želaní už nie je dostupný"
+    },
+    "share": {
+      "title": "Zdieľajte tento zoznam",
+      "description": "Skopírujte odkaz alebo ho pošlite priateľom.",
+      "email": "E-mail",
+      "facebook": "Facebook",
+      "twitter": "Twitter / X",
+      "whatsapp": "WhatsApp",
+      "qrCode": "QR kód",
+      "qrHint": "Nechajte priateľov naskenovať kód a otvoriť zoznam.",
+      "emailSubject": "Pozvánka na zoznam želaní pre",
+      "emailBody": "Tu je môj zoznam želaní – vyberte si, čo sa vám páči:",
+      "message": "Pozrite si môj zoznam želaní:"
     }
   },
   "common": {

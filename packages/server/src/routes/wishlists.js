@@ -44,7 +44,7 @@ router.get('/', authenticateToken, async (req, res) => {
 router.post('/', authenticateToken, validateBody(createWishlistSchema), async (req, res) => {
   try {
     const userId = req.user.userId;
-    const { name, description, expiresAt, accessLevel, password, items } = req.validatedBody;
+    const { name, description, occasion, expiresAt, accessLevel, password, items } = req.validatedBody;
 
     // Validate password requirement
     if ((accessLevel === 'protected' || accessLevel === 'private') && !password) {
@@ -84,6 +84,7 @@ router.post('/', authenticateToken, validateBody(createWishlistSchema), async (r
         data: {
           name,
           description,
+          occasion,
           expiresAt: expiresAt ? new Date(expiresAt) : null,
           accessLevel,
           password: hashedPassword,

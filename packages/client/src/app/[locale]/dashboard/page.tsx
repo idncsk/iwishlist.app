@@ -83,7 +83,7 @@ export default function Dashboard() {
         🎁
       </div>
 
-      <header className="mx-auto flex w-full max-w-5xl flex-col gap-4 rounded-3xl bg-white/80 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <header className="mx-auto flex w-full max-w-5xl flex-col gap-4 rounded-3xl border border-border/60 bg-card/80 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground flex items-center gap-2">
             <span className="inline-block text-base">🎅</span>
@@ -115,13 +115,13 @@ export default function Dashboard() {
             </span>
             <strong className="text-3xl">{wishlists.length}</strong>
           </Card>
-          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm hover:shadow-md transition-shadow">
+          <Card className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
             <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-2">
               ⭐ Items
             </span>
             <strong className="text-3xl text-foreground">{totals.items}</strong>
           </Card>
-          <Card className="flex flex-col gap-1 rounded-2xl border-none bg-white/80 p-5 shadow-sm hover:shadow-md transition-shadow">
+          <Card className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
             <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-2">
               ✨ Active
             </span>
@@ -136,7 +136,7 @@ export default function Dashboard() {
           </div>
 
           {wishlists.length === 0 ? (
-            <Card className="rounded-2xl border-dashed border-muted p-10 text-center">
+            <Card className="rounded-2xl border-dashed border-muted bg-card/80 p-10 text-center">
               <p className="text-lg font-medium text-foreground">{t.dashboard.empty.title}</p>
               <p className="mt-2 text-sm text-muted-foreground">{t.dashboard.empty.description}</p>
               <Button className="mt-6" onClick={() => router.push(`/${locale}/wishlists/new`)}>
@@ -150,7 +150,7 @@ export default function Dashboard() {
                 <Link
                   key={wishlist.id}
                   href={`/${locale}/wishlists/${wishlist.id}`}
-                  className="group rounded-3xl border border-border bg-white/80 p-5 transition hover:border-primary/40 hover:bg-white"
+                  className="group rounded-3xl border border-border/60 bg-card/80 p-5 transition hover:border-primary/40 hover:bg-card"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
