@@ -1,13 +1,14 @@
-# darujmi.sk — Product Requirements Document
+# iwishlist.app — Product Requirements Document
 
-> **darujmi.sk** ("gift me") — a simple, secure, minimalist wish-list app. Create a list for an occasion, share it, and let friends and family reserve gifts anonymously so nobody buys duplicates or unwanted presents.
+> **iwishlist.app** (Slovak brand: **darujmi.sk**, "gift me") — a simple, secure, minimalist wish-list app. Create a list for an occasion, share it, and let friends and family reserve gifts anonymously so nobody buys duplicates or unwanted presents.
 
 | | |
 |---|---|
 | Status | Draft v1.0, single source of truth |
 | Date | 2026-11-30 |
-| Supersedes | `prd.txt`, `prd-claude.md`, `prd-chatgpt.md`, `Project Requirements.txt` |
-| Languages | Slovak (default), English |
+| Supersedes | `prd.txt`, `prd-claude.md`, `prd-chatgpt.md`, `Project Requirements.txt` (removed; see git tag `legacy-v0`) |
+| Domains | `iwishlist.app` (primary, international) and `darujmi.sk` (Slovakia-focused), served by one backend. Both are configurable (see 5.5). |
+| Languages | English and Slovak. The default depends on the domain. |
 
 Priority key: **[M]** Must (MVP), **[S]** Should (MVP if cheap, otherwise next release), **[C]** Could (Phase 2).
 
@@ -21,6 +22,7 @@ Priority key: **[M]** Must (MVP), **[S]** Should (MVP if cheap, otherwise next r
 3. Reservations stay anonymous. The list owner never learns who reserved what.
 4. Lists look good when shared on Facebook, with a proper preview card.
 5. The app runs on one self-hosted box (a Proxmox LXC or a Docker container) and keeps all data in a local database.
+6. One deployment can serve several domains (brands) with shared accounts and lists. Nothing domain-specific is hard-coded.
 
 ### Non-goals (out of scope)
 Chat, comments, payments, gift purchase or delivery tracking, social-network features (followers, feeds), marketplace or affiliate integrations, native mobile apps, guest (signed-out) reservations, admin roles or an admin UI.
@@ -178,9 +180,9 @@ Each list shows a soft warning above 20 items and has a hard cap of 100.
 
 | ID | Requirement | Pri |
 |---|---|---|
-| SHARE-1 | Every list has a short, unguessable, typeable URL: `darujmi.sk/l/{code}`. The code is 8 chars from an unambiguous alphabet (no 0/O/1/l/I) and is independent of the DB id. | M |
+| SHARE-1 | Every list has a short, unguessable, typeable URL: `{site}/l/{code}`, for example `iwishlist.app/l/k7mq3xpa` or `darujmi.sk/l/k7mq3xpa`. The code is 8 chars from an unambiguous alphabet (no 0/O/1/l/I) and is independent of the DB id. | M |
 | SHARE-2 | **Share to Facebook** button for the list. It opens the Facebook share dialog (`facebook.com/sharer/sharer.php?u=…`), which needs no SDK and no app review. | M |
-| SHARE-3 | **Share a single item**: deep link `darujmi.sk/l/{code}#item-{n}` (or `/l/{code}/i/{n}`) with its own preview, and a Facebook share button on each item | S |
+| SHARE-3 | **Share a single item**: deep link `{site}/l/{code}#item-{n}` (or `/l/{code}/i/{n}`) with its own preview, and a Facebook share button on each item | S |
 | SHARE-4 | **Open Graph and Twitter-card meta** on every list and item page: `og:title`, `og:description`, `og:url`, `og:type`, `og:locale`, `fb:app_id`, and `og:image` (1200×630) | M |
 | SHARE-5 | **Dynamic OG image** rendered server-side: list name, occasion, owner first name, item count, and branding | M |
 | SHARE-6 | **Privacy-safe previews**: `protected` lists show their name and occasion and no items. `private` lists show only a generic "You've been invited to a wish list" card. Reservation state never appears in previews. | M |
@@ -229,7 +231,7 @@ Email goes through any SMTP server configured by env vars. Every non-transaction
 - Mobile-first, clean "paper" aesthetic with lots of whitespace, plus a light and dark theme. The seasonal Christmas theme is optional.
 - At most 3 clicks for any core action. Error messages are clear and human.
 - WCAG 2.1 AA: keyboard navigation, visible focus, screen-reader labels, contrast, and alt text.
-- i18n: **Slovak (default) and English**, chosen by browser language with a manual switch and remembered per user.
+- i18n: **English and Slovak**. The default comes from the domain (`iwishlist.app` → EN, `darujmi.sk` → SK). The user's saved preference wins over that, then a manual switch. Adding a language must not require code changes outside the dictionaries.
 
 ### 4.4 Performance
 - LCP under 2 s on 4G for list pages. FCP under 1 s on desktop.
@@ -245,8 +247,8 @@ Email goes through any SMTP server configured by env vars. Every non-transaction
 | Concern | Choice | Why |
 |---|---|---|
 | Runtime | **Node.js 24 LTS** | One runtime for LXC and Docker |
-| App framework | **Next.js (App Router), TypeScript**, as **one deployable app** that merges the current `client` and `server` packages | SSR is needed for OG tags and dynamic OG images. One process and one port make ops simpler. |
-| UI | Tailwind CSS + shadcn/ui, lucide icons | Already in use |
+| App framework | **Next.js (App Router), TypeScript**, as **one deployable app**, built fresh (the old client/server prototype is preserved at git tag `legacy-v0`) | SSR is needed for OG tags and dynamic OG images. One process and one port make ops simpler. |
+| UI | Tailwind CSS + shadcn/ui, lucide icons | Used in the prototype. Its components and SK/EN dictionaries can be reused from `legacy-v0`. |
 | Auth | **Better Auth** (or Auth.js v5 if preferred) with the Google, Facebook, and email+password providers and the Prisma adapter | Built-in email/password with verification, account linking, rate limiting, and DB sessions |
 | DB | **SQLite** (local file, WAL mode) via **Prisma** | "DB must be local": no extra service, trivial backups, enough for this scale |
 | Validation | Zod (schemas shared between forms and server) | |
@@ -260,13 +262,13 @@ If concurrency ever outgrows SQLite, the Prisma schema can be moved to a local P
 ### 5.2 Data model (outline)
 
 ```
-User            id, name, email (unique), emailVerified, image, locale, createdAt
+User            id, name, email (unique), emailVerified, image, locale, siteId, createdAt
 Account         userId → User, provider (google|facebook|credential), providerAccountId, …
 Session         userId → User, token, expiresAt, …
 Verification    identifier, value, expiresAt
 Wishlist        id, ownerId → User, shareCode (unique), name, description, occasion,
                 eventDate, status (active|fulfilled|canceled), accessLevel,
-                passwordHash?, spoilerProtection, autoFulfil, createdAt, updatedAt
+                passwordHash?, spoilerProtection, autoFulfil, siteId, createdAt, updatedAt
 WishlistItem    id, wishlistId → Wishlist, position, title, description, link,
                 priority, type, quantity, createdAt, updatedAt
 Reservation     id, itemId → WishlistItem, userId → User, quantity, createdAt
@@ -274,6 +276,8 @@ Reservation     id, itemId → WishlistItem, userId → User, quantity, createdA
 ```
 
 Deletes cascade from User to Wishlist to WishlistItem to Reservation, and from User to Reservation.
+
+`siteId` records the domain where the user signed up or the list was created. It is used for the list's share URL, canonical URL, and email branding (see 5.5).
 
 ### 5.3 Routes
 
@@ -296,32 +300,65 @@ Locale is a cookie or user preference rather than a path prefix, so share URLs s
 
 ### 5.4 Configuration (env)
 
-`APP_URL`, `DATABASE_URL=file:/data/darujmi.db`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_APP_ID/SECRET`, `SMTP_HOST/PORT/USER/PASS/FROM`, `TRUST_PROXY=true`, `LOG_LEVEL`.
+`SITES` (see 5.5), `DEFAULT_SITE`, `DATABASE_URL=file:/data/iwishlist.db`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_APP_ID/SECRET`, `SMTP_HOST/PORT/USER/PASS`, `TRUST_PROXY=true`, `LOG_LEVEL`.
+
+### 5.5 Multi-domain (sites)
+
+One process and one database serve every configured domain. A **site** is a small config entry, not a separate deployment:
+
+```jsonc
+// SITES env var (JSON) or sites.json next to the app; the first entry is the default
+[
+  { "id": "iwishlist", "host": "iwishlist.app", "name": "iWishlist",  "locale": "en",
+    "mailFrom": "iWishlist <hello@iwishlist.app>", "theme": "default" },
+  { "id": "darujmi",   "host": "darujmi.sk",    "name": "darujmi.sk", "locale": "sk",
+    "mailFrom": "darujmi.sk <ahoj@darujmi.sk>",    "theme": "default" }
+]
+```
+
+| ID | Requirement | Pri |
+|---|---|---|
+| SITE-1 | The site is resolved from the request `Host` header (after the proxy) against the **allowlist** in `SITES`. Unknown hosts get a redirect to the default site. They are never echoed into links, emails, or OAuth callbacks, which prevents host-header injection. | M |
+| SITE-2 | Brand name, logo, default locale, email sender, OG-image branding, and legal-page owner details come from the site config. No domain or brand string is hard-coded in code or templates. | M |
+| SITE-3 | Running with a single site is the default case and needs nothing more than one entry. Adding a domain is a config change plus an nginx `server_name` and certificate, with no rebuild. | M |
+| SITE-4 | **Shared data**: one user table and one set of lists across all sites. A list created on `darujmi.sk` also opens on `iwishlist.app/l/{code}`. | M |
+| SITE-5 | Share URLs, emails, and `<link rel="canonical">` use the list's own `siteId`, so a Slovak owner's links always say `darujmi.sk` wherever they are viewed. | M |
+| SITE-6 | Auth callbacks are built per site (`https://{host}/api/auth/callback/{provider}`), and every site's callback is registered with Google and Meta. Session cookies are host-only, so a user signs in separately on each domain, with the same account. | M |
+| SITE-7 | `www.` variants redirect (301) to the bare host. That redirect happens in nginx. | M |
+| SITE-8 | Optional per-site theme (for example a Christmas theme on darujmi.sk in December) | C |
 
 ---
 
 ## 6. Deployment
 
-The same build must run in both targets. The app listens on `:3000` behind a TLS-terminating reverse proxy, which can be nginx, Caddy, Apache, or the Proxmox host's proxy. HTTP must redirect to HTTPS. The app trusts `X-Forwarded-*` headers only from the proxy.
+The same build must run in both targets. The app speaks plain HTTP on `:3000` and never handles TLS itself.
+
+**nginx terminates SSL** for every configured domain:
+- One `server` block per site (or one block with several `server_name`s), with certificates from Let's Encrypt via certbot (HTTP-01, or DNS-01 when the box isn't reachable from the internet).
+- Port 80 does only the ACME challenge plus a 301 to `https://`. `www.` hosts redirect to the bare domain.
+- nginx proxies to the app with `Host`, `X-Forwarded-For`, and `X-Forwarded-Proto` set. HSTS is set in nginx.
+- The app sets `TRUST_PROXY=true` and trusts forwarded headers only from the proxy's address.
+- nginx can run on the Proxmox host or in its own LXC in front of the app LXC, or as a service in `docker-compose.yml`. The config is the same in each case, and a template ships in `deploy/nginx/`.
 
 ### 6.1 Proxmox LXC (Node runtime)
 - Debian 13 LXC, unprivileged, 1–2 vCPU, 1 GB RAM, 4 GB disk.
 - Node 24 LTS installed from NodeSource. The app is built with Next.js `output: "standalone"`.
-- systemd unit with `Restart=always`, a dedicated `darujmi` user, `EnvironmentFile=/etc/darujmi/env`, and the DB in `/var/lib/darujmi/`.
+- systemd unit with `Restart=always`, a dedicated `iwishlist` user, `EnvironmentFile=/etc/iwishlist/env`, and the DB in `/var/lib/iwishlist/`.
 - `scripts/deploy.sh` does pull, build, `prisma migrate deploy`, and restart. It is idempotent.
 
 ### 6.2 Docker
 - Multi-stage image with a `node:24-slim` runtime and a non-root user. The healthcheck calls `/api/health`.
 - One volume, `/data`, for the SQLite DB. Migrations run on container start (`prisma migrate deploy`).
-- `docker-compose.yml` defines the app, plus an optional nginx/Caddy service for TLS.
+- `docker-compose.yml` defines the app, plus an optional nginx service (with certbot) for TLS. If nginx already runs on the host, the app container just publishes `127.0.0.1:3000`.
 
 ### 6.3 Backups (both targets)
 - A nightly `sqlite3 .backup` (online and consistent) to a local backup dir, keeping 14 copies. Proxmox Backup Server snapshots of the LXC or volume add a second layer.
 - Restore is documented and tested.
 
 ### 6.4 Third-party setup checklist
-- **Google Cloud**: OAuth consent screen (External, published), authorised redirect `https://darujmi.sk/api/auth/callback/google`.
-- **Meta for Developers**: a Consumer app with the Facebook Login product, valid OAuth redirect `https://darujmi.sk/api/auth/callback/facebook`, App Domains, privacy-policy URL, data-deletion callback URL, and an app icon, switched to **Live** mode. `email` and `public_profile` need no app review. `fb:app_id` goes in the OG tags.
+- **DNS**: A/AAAA records for each domain (and `www.`) pointing at nginx.
+- **Google Cloud**: one OAuth client. Its consent screen (External, published) lists every domain as an authorised domain, with an authorised redirect per site: `https://iwishlist.app/api/auth/callback/google`, `https://darujmi.sk/api/auth/callback/google`.
+- **Meta for Developers**: one Consumer app with the Facebook Login product, valid OAuth redirects for every site (`https://{host}/api/auth/callback/facebook`), every domain in App Domains, privacy-policy URL, data-deletion callback URL, and an app icon, switched to **Live** mode. `email` and `public_profile` need no app review. `fb:app_id` goes in the OG tags.
 - Test previews with the Facebook Sharing Debugger before launch.
 
 ---
@@ -339,7 +376,7 @@ The same build must run in both targets. The app listens on `:3000` behind a TLS
 
 | Phase | Scope |
 |---|---|
-| **MVP** | All **[M]** items: landing page with demo list; Google, Facebook, and email auth with in-place sign-in that completes the reservation; lists and items CRUD; access levels; anonymous reservations; Facebook sharing with OG previews; SK and EN; LXC and Docker deploy; backups |
+| **MVP** | All **[M]** items: landing page with demo list; Google, Facebook, and email auth with in-place sign-in that completes the reservation; lists and items CRUD; access levels; anonymous reservations; Facebook sharing with OG previews; SK and EN; multi-domain sites (iwishlist.app + darujmi.sk); LXC and Docker deploy behind nginx; backups |
 | **1.1** | **[S]** items: "Reserved by me", quantities, item share links, QR, reminders, duplicate and reopen lists, data export, share-code rotation |
 | **Phase 2** | **[C]** items: item images and link previews, price ranges, templates, group gifting, calendar integration, magic links, owner notifications |
 
@@ -350,9 +387,10 @@ The same build must run in both targets. The app listens on `:3000` behind a TLS
 | Topic | Conflict in sources | Decision |
 |---|---|---|
 | Name length | 64 vs 256 | **128** |
-| Hosting | Apache vhost with `/var/www` folders | Replaced by **Proxmox LXC (Node + systemd) or Docker**, behind any reverse proxy |
+| Hosting | Apache vhost with `/var/www` folders | Replaced by **Proxmox LXC (Node + systemd) or Docker**, behind **nginx, which terminates SSL** |
+| Domain | Only `darujmi.sk` | **iwishlist.app** is primary. `darujmi.sk` is a second, Slovak-defaulted site on the same backend. All domains are configurable (5.5). |
 | DB | SQLite, Postgres, MariaDB, LevelDB, or Mongo | **SQLite, local**, via Prisma |
-| Stack | Vite SPA + Express, or SlimPHP | **Single Next.js app** (needed for SSR OG previews). The current client and server split gets merged. |
+| Stack | Vite SPA + Express, or SlimPHP | **Single Next.js app** (needed for SSR OG previews). The old client and server split is dropped. |
 | Auth tokens | JWT for API | **DB-backed cookie sessions**, with no browser-facing API that needs JWT |
 | Who can reserve | "logged-in only" vs guest name and email (current code) | **Signed-in only, no guest reservations** (confirmed). Sign-in friction is handled by the SSO requirements in 3.1. |
 | Owner visibility of reservations | Undefined | **Spoiler protection** setting, on by default |
