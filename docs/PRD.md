@@ -112,7 +112,7 @@ A first-time visitor must understand within a few seconds what the app does and 
 | Occasion | optional: Birthday, Name day, Christmas, Wedding, Baby shower, Other |
 | Event / expiry date | optional date. The list becomes *fulfilled* the day after this date. |
 | Access level | `public` / `protected` / `private` (see 3.6) |
-| Password | required for `protected` and `private`. Stored hashed (argon2id). |
+| Password | required for `protected` and `private`. Stored hashed (scrypt). |
 | Spoiler protection | boolean, default **on** (see LIST-9) |
 
 **Item fields**
@@ -212,7 +212,7 @@ Email goes through any SMTP server configured by env vars. Every non-transaction
 
 ### 4.1 Security
 - OWASP ASVS L1 baseline. All input is validated server-side with shared Zod schemas, and output is encoded by default (React).
-- Passwords (user and list) are hashed with **argon2id**.
+- Passwords (user and list) are hashed with **scrypt** (Better Auth's built-in hasher).
 - CSRF protection on all state-changing requests. Cookie sessions use SameSite=Lax plus origin checking.
 - Rate limiting on sign-in, sign-up, password reset, list-password unlock, and reservation endpoints.
 - Strict security headers: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, frame-ancestors none.
@@ -249,15 +249,15 @@ Email goes through any SMTP server configured by env vars. Every non-transaction
 | Runtime | **Node.js 24 LTS** | One runtime for LXC and Docker |
 | App framework | **Next.js (App Router), TypeScript**, as **one deployable app**, built fresh (the old client/server prototype is preserved at git tag `legacy-v0`) | SSR is needed for OG tags and dynamic OG images. One process and one port make ops simpler. |
 | UI | Tailwind CSS + shadcn/ui, lucide icons | Used in the prototype. Its components and SK/EN dictionaries can be reused from `legacy-v0`. |
-| Auth | **Better Auth** (or Auth.js v5 if preferred) with the Google, Facebook, and email+password providers and the Prisma adapter | Built-in email/password with verification, account linking, rate limiting, and DB sessions |
-| DB | **SQLite** (local file, WAL mode) via **Prisma** | "DB must be local": no extra service, trivial backups, enough for this scale |
+| Auth | **Better Auth** with the Google, Facebook, and email+password providers and the Drizzle adapter | Built-in email/password with verification, account linking, rate limiting, DB sessions, and native multi-domain support (`baseURL.allowedHosts`) |
+| DB | **SQLite** (local file, WAL mode) via **Drizzle ORM** + better-sqlite3. Migrations are SQL files in `drizzle/` and are applied by the app at startup. | "DB must be local": no extra service, trivial backups, enough for this scale. No ORM CLI or code generation needed at runtime. |
 | Validation | Zod (schemas shared between forms and server) | |
 | OG images | `next/og` (Satori) | No headless browser |
 | Email | Nodemailer over SMTP | Provider-agnostic |
 | Jobs | In-process scheduler (for example `node-cron`) for expiry and reminders. Runs must be idempotent. | No extra service |
 | Tests | Vitest (unit), Playwright (e2e: create → share → reserve) | |
 
-If concurrency ever outgrows SQLite, the Prisma schema can be moved to a local PostgreSQL in the same LXC or compose stack without app changes. That move is not needed for the MVP.
+If concurrency ever outgrows SQLite, the Drizzle schema can be moved to a local PostgreSQL in the same LXC or compose stack without app changes. That move is not needed for the MVP.
 
 ### 5.2 Data model (outline)
 
@@ -289,7 +289,7 @@ Deletes cascade from User to Wishlist to WishlistItem to Reservation, and from U
 | `/lists/new`, `/lists/{id}/edit` | List management |
 | `/l/{code}` | Public list view |
 | `/l/{code}/i/{n}` | Single item share |
-| `/l/{code}/opengraph-image` | Dynamic OG image |
+| `/l/{code}/og` | Dynamic OG image (explicit route so its URL always uses the list's domain) |
 | `/account` | Profile, export, delete |
 | `/privacy`, `/terms`, `/data-deletion` | Legal pages (required for Facebook Login) |
 | `/api/auth/*` | Auth provider callbacks |
@@ -344,11 +344,11 @@ The same build must run in both targets. The app speaks plain HTTP on `:3000` an
 - Debian 13 LXC, unprivileged, 1–2 vCPU, 1 GB RAM, 4 GB disk.
 - Node 24 LTS installed from NodeSource. The app is built with Next.js `output: "standalone"`.
 - systemd unit with `Restart=always`, a dedicated `iwishlist` user, `EnvironmentFile=/etc/iwishlist/env`, and the DB in `/var/lib/iwishlist/`.
-- `scripts/deploy.sh` does pull, build, `prisma migrate deploy`, and restart. It is idempotent.
+- `scripts/deploy.sh` does pull, build, and restart (migrations apply on start). It is idempotent.
 
 ### 6.2 Docker
 - Multi-stage image with a `node:24-slim` runtime and a non-root user. The healthcheck calls `/api/health`.
-- One volume, `/data`, for the SQLite DB. Migrations run on container start (`prisma migrate deploy`).
+- One volume, `/data`, for the SQLite DB. Migrations run automatically when the app starts.
 - `docker-compose.yml` defines the app, plus an optional nginx service (with certbot) for TLS. If nginx already runs on the host, the app container just publishes `127.0.0.1:3000`.
 
 ### 6.3 Backups (both targets)
@@ -389,7 +389,7 @@ The same build must run in both targets. The app speaks plain HTTP on `:3000` an
 | Name length | 64 vs 256 | **128** |
 | Hosting | Apache vhost with `/var/www` folders | Replaced by **Proxmox LXC (Node + systemd) or Docker**, behind **nginx, which terminates SSL** |
 | Domain | Only `darujmi.sk` | **iwishlist.app** is primary. `darujmi.sk` is a second, Slovak-defaulted site on the same backend. All domains are configurable (5.5). |
-| DB | SQLite, Postgres, MariaDB, LevelDB, or Mongo | **SQLite, local**, via Prisma |
+| DB | SQLite, Postgres, MariaDB, LevelDB, or Mongo | **SQLite, local**, via Drizzle |
 | Stack | Vite SPA + Express, or SlimPHP | **Single Next.js app** (needed for SSR OG previews). The old client and server split is dropped. |
 | Auth tokens | JWT for API | **DB-backed cookie sessions**, with no browser-facing API that needs JWT |
 | Who can reserve | "logged-in only" vs guest name and email (current code) | **Signed-in only, no guest reservations** (confirmed). Sign-in friction is handled by the SSO requirements in 3.1. |
@@ -404,3 +404,15 @@ The same build must run in both targets. The app speaks plain HTTP on `:3000` an
 
 ## 10. Open questions
 None at the moment.
+
+---
+
+## 11. Implementation status (2026-11-30)
+
+Built in the clean-slate rewrite (single Next.js 16 app):
+
+- **Done (all [M] items):** sites/multi-domain with host allowlist; Google, Facebook and email auth with in-place sign-in sheet that finishes the reservation (SSO-1/2/3/6/8/9); dashboard; list wizard and editor; lifecycle incl. auto-expiry; access levels with signed unlock cookie; atomic reservations; Facebook-first sharing with privacy-safe OG cards; landing page with interactive demo list; legal pages; account export/delete; Meta data-deletion callback; nginx/LXC/Docker deployment with backups.
+- **Done ([S]):** "Gifts I'm bringing", item quantities, QR codes, share-code rotation, duplicate/reopen, .ics reminder, reminder and removal emails (NOTIF-2/3), last-used provider (SSO-5), password + sign-in in one sheet (SSO-7), item type icons.
+- **Deviations:** AUTH-6 shows a clear "use Google or email" message when Facebook returns no email, instead of asking for an email address. Passwords use scrypt rather than argon2id.
+- **Not yet:** Google One Tap (SSO-4), per-item share buttons (SHARE-3; item anchors `#item-n` exist), Facebook preview re-scrape on edit (the OG image URL is versioned instead), Playwright e2e tests, all [C] items.
+

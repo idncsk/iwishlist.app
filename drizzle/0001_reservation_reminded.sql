@@ -1,0 +1,1 @@
+ALTER TABLE `reservation` ADD `reminded_at` integer;

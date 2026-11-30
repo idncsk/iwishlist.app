@@ -1,0 +1,41 @@
+# Docker deployment. TLS is terminated by nginx (on the host or the optional
+# `nginx` service below); the app only listens on plain HTTP.
+#
+#   cp .env.example .env   # fill in SITES, secrets, OAuth keys, SMTP
+#   docker compose up -d --build
+#
+# With nginx on the host: render deploy/nginx/iwishlist.conf.template with UPSTREAM=127.0.0.1:3000.
+# With nginx in compose:  docker compose --profile nginx up -d
+
+services:
+  app:
+    build: .
+    image: iwishlist:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: file:/data/iwishlist.db
+      TZ: ${TZ:-Europe/Bratislava}
+    volumes:
+      - data:/data
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  nginx:
+    profiles: ["nginx"]
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/iwishlist.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    environment:
+      # Inside compose nginx reaches the app by service name.
+      UPSTREAM: app:3000
+
+volumes:
+  data:

@@ -1,0 +1,26 @@
+# /etc/systemd/system/iwishlist.service  (installed by scripts/setup-lxc.sh)
+[Unit]
+Description=iwishlist.app (Next.js standalone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=iwishlist
+Group=iwishlist
+WorkingDirectory=/opt/iwishlist/current
+EnvironmentFile=/etc/iwishlist/env
+Environment=NODE_ENV=production PORT=3000 HOSTNAME=127.0.0.1 DATABASE_URL=file:/var/lib/iwishlist/iwishlist.db
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/iwishlist /var/backups/iwishlist /opt/iwishlist/releases
+
+[Install]
+WantedBy=multi-user.target
