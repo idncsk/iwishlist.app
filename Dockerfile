@@ -1,80 +1,41 @@
-# Multi-stage build for iwishlist
+# darujmi.sk — db volume + single app container (API + web)
 FROM node:18-alpine AS base
-
-# Install ALL dependencies for building
-FROM base AS deps
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
-# Copy package files
+FROM base AS deps
 COPY package*.json ./
 COPY packages/client/package*.json ./packages/client/
 COPY packages/server/package*.json ./packages/server/
-
-# Copy Prisma schema before install (needed for postinstall hook)
 COPY packages/server/prisma ./packages/server/prisma
-
-# Install ALL dependencies (including devDependencies for build)
-RUN npm ci --ignore-scripts
-
-# Run only necessary postinstall (Prisma generate)
+RUN npm ci
 RUN cd packages/server && npx prisma generate
 
-# Build the client application
-FROM base AS client-builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS build
 COPY . .
-
-# Build client
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_PUBLIC_API_URL=/api
 RUN npm run build:client
 
-# Build the server application
-FROM base AS server-builder
-WORKDIR /app
+FROM base AS app
+ENV NODE_ENV=production
+ENV API_PORT=3001
+ENV WEB_PORT=3000
+ENV DATABASE_URL=file:/app/data/app.db
+ENV NEXT_TELEMETRY_DISABLED=1
+
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY --from=deps /app/package*.json ./
+COPY --from=build /app/packages/server ./packages/server
+COPY --from=build /app/packages/client/.next ./packages/client/.next
+COPY --from=build /app/packages/client/public ./packages/client/public
+COPY --from=build /app/packages/client/package.json ./packages/client/
+COPY --from=build /app/packages/client/next.config.ts ./packages/client/
+COPY scripts/docker-entrypoint.sh /entrypoint.sh
+COPY scripts/docker-start.sh /start.sh
+RUN chmod +x /entrypoint.sh /start.sh && mkdir -p /app/data && chown -R node:node /app
 
-# Generate Prisma client (already done but ensure it's fresh)
-WORKDIR /app/packages/server
-RUN npx prisma generate
-
-# Install production dependencies only
-FROM base AS prod-deps
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
-
-COPY package*.json ./
-COPY packages/server/package*.json ./packages/server/
-COPY packages/client/package*.json ./packages/client/
-COPY packages/server/prisma ./packages/server/prisma
-
-RUN npm ci --omit=dev --ignore-scripts
-RUN cd packages/server && npx prisma generate
-
-# Production image
-FROM base AS runner
-WORKDIR /app
-
-ENV NODE_ENV production
-ENV PORT 8000
-
-# Create non-root user
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 expressjs
-
-# Copy built applications
-COPY --from=client-builder --chown=expressjs:nodejs /app/packages/client/.next ./packages/client/.next
-COPY --from=client-builder --chown=expressjs:nodejs /app/packages/client/public ./packages/client/public
-COPY --from=server-builder --chown=expressjs:nodejs /app/packages/server/src ./packages/server/src
-COPY --from=server-builder --chown=expressjs:nodejs /app/packages/server/prisma ./packages/server/prisma
-COPY --from=server-builder --chown=expressjs:nodejs /app/packages/server/package.json ./packages/server/
-COPY --from=prod-deps --chown=expressjs:nodejs /app/node_modules ./node_modules
-COPY --from=prod-deps --chown=expressjs:nodejs /app/package.json ./
-
-USER expressjs
-
-EXPOSE 8000 3000
-
-# Start both server and client in production
-CMD ["sh", "-c", "npm run start:server & npm run start:client"]
+USER node
+EXPOSE 3000 3001
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["/start.sh"]

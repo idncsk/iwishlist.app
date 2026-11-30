@@ -182,66 +182,8 @@ systemctl start darujmi-web
 
 # Setup nginx
 echo -e "${YELLOW}🌐 Configuring Nginx...${NC}"
-cat > /etc/nginx/sites-available/$DOMAIN <<'NGINXCONF'
-server {
-    listen 80;
-    server_name DOMAIN_PLACEHOLDER;
-
-    # Rate limiting
-    limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
-    limit_req_zone $binary_remote_addr zone=web_limit:10m rate=30r/s;
-
-    # API proxy
-    location /api/ {
-        limit_req zone=api_limit burst=20 nodelay;
-        proxy_pass http://localhost:PORT_PLACEHOLDER/api/;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
-        proxy_read_timeout 90;
-    }
-
-    # Health check
-    location /health {
-        proxy_pass http://localhost:PORT_PLACEHOLDER/health;
-        access_log off;
-    }
-
-    # Next.js app
-    location / {
-        limit_req zone=web_limit burst=50 nodelay;
-        proxy_pass http://localhost:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
-    }
-
-    # Security headers
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-XSS-Protection "1; mode=block" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-
-    # Gzip
-    gzip on;
-    gzip_vary on;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript;
-}
-NGINXCONF
-
-# Replace placeholders
-sed -i "s/DOMAIN_PLACEHOLDER/$DOMAIN/g" /etc/nginx/sites-available/$DOMAIN
-sed -i "s/PORT_PLACEHOLDER/$PORT/g" /etc/nginx/sites-available/$DOMAIN
+sed "s/DOMAIN_PLACEHOLDER/$DOMAIN/g" "$APP_DIR/app/deploy/nginx/nginx.host.conf" \
+  > /etc/nginx/sites-available/$DOMAIN
 
 # Enable site
 ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/

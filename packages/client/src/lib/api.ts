@@ -42,11 +42,7 @@ async function request<T>(
     headers.set('Authorization', `Bearer ${authToken}`)
   }
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  })
-
+  const response = await fetch(url, { ...options, headers })
   const text = await response.text()
   const data = text ? toJson(text) : undefined
 
@@ -94,7 +90,36 @@ interface WishlistItemInput {
   title: string
   description?: string
   priority?: string | null
+  type?: string | null
   link?: string | null
+}
+
+interface WishlistItem {
+  id: string
+  title: string
+  description?: string | null
+  link?: string | null
+  priority?: string | null
+  type?: string | null
+  isClaimed: boolean
+}
+
+export interface WishlistDetail {
+  id: string
+  name: string
+  description?: string | null
+  occasion?: string | null
+  shareUrl: string
+  status: string
+  accessLevel: string
+  expiresAt?: string | null
+  createdAt: string
+  userId: string
+  items: WishlistItem[]
+  user: {
+    name?: string | null
+    email: string
+  }
 }
 
 interface WishlistSummary {
@@ -114,6 +139,11 @@ export const wishlistsAPI = {
   getWishlists() {
     return request<{ wishlists: WishlistSummary[] }>('/wishlists')
   },
+
+  getWishlist(id: string) {
+    return request<WishlistDetail>(`/wishlists/${id}`)
+  },
+
   createWishlist(payload: {
     name: string
     description?: string
@@ -123,9 +153,65 @@ export const wishlistsAPI = {
     password?: string
     items: WishlistItemInput[]
   }) {
-    return request('/wishlists', {
+    return request<WishlistDetail>('/wishlists', {
       method: 'POST',
       body: JSON.stringify(payload),
+    })
+  },
+
+  updateWishlist(
+    id: string,
+    payload: {
+      name?: string
+      description?: string
+      occasion?: string
+      expiresAt?: string
+      accessLevel?: 'public' | 'protected' | 'private'
+      password?: string
+      status?: 'active' | 'fulfilled' | 'canceled'
+    },
+  ) {
+    return request<WishlistDetail>(`/wishlists/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    })
+  },
+
+  deleteWishlist(id: string) {
+    return request<{ message: string }>(`/wishlists/${id}`, { method: 'DELETE' })
+  },
+
+  addItem(wishlistId: string, item: WishlistItemInput) {
+    return request(`/wishlists/${wishlistId}/items`, {
+      method: 'POST',
+      body: JSON.stringify(item),
+    })
+  },
+
+  updateItem(wishlistId: string, itemId: string, item: Partial<WishlistItemInput>) {
+    return request(`/wishlists/${wishlistId}/items/${itemId}`, {
+      method: 'PUT',
+      body: JSON.stringify(item),
+    })
+  },
+
+  deleteItem(wishlistId: string, itemId: string) {
+    return request<{ message: string }>(`/wishlists/${wishlistId}/items/${itemId}`, {
+      method: 'DELETE',
+    })
+  },
+
+  claimItem(wishlistId: string, itemId: string) {
+    return request<{ message: string }>(`/wishlists/${wishlistId}/claim`, {
+      method: 'POST',
+      body: JSON.stringify({ itemId }),
+    })
+  },
+
+  unclaimItem(wishlistId: string, itemId: string) {
+    return request<{ message: string }>(`/wishlists/${wishlistId}/claim`, {
+      method: 'DELETE',
+      body: JSON.stringify({ itemId }),
     })
   },
 }

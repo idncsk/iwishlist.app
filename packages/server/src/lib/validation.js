@@ -26,6 +26,7 @@ const createWishlistSchema = z.object({
     title: z.string().min(1, 'Item title is required').max(128, 'Title too long'),
     description: z.string().max(2048, 'Description too long').optional(),
     priority: z.enum(['MUST_HAVE', 'NICE_TO_HAVE', 'IF_YOU_INSIST']).optional(),
+    type: z.enum(['BOOK', 'TRIP', 'CLOTHING', 'ELECTRONICS', 'EXPERIENCE', 'OTHER']).optional(),
     link: z.string().url('Invalid URL').optional().or(z.literal('')),
   })).min(1, 'At least one item is required').max(50, 'Too many items'),
 });
@@ -45,6 +46,15 @@ const createItemSchema = z.object({
   title: z.string().min(1, 'Item title is required').max(128, 'Title too long'),
   description: z.string().max(2048, 'Description too long').optional(),
   priority: z.enum(['MUST_HAVE', 'NICE_TO_HAVE', 'IF_YOU_INSIST']).optional(),
+  type: z.enum(['BOOK', 'TRIP', 'CLOTHING', 'ELECTRONICS', 'EXPERIENCE', 'OTHER']).optional(),
+  link: z.string().url('Invalid URL').optional().or(z.literal('')),
+});
+
+const updateItemSchema = z.object({
+  title: z.string().min(1, 'Item title is required').max(128, 'Title too long').optional(),
+  description: z.string().max(2048, 'Description too long').optional(),
+  priority: z.enum(['MUST_HAVE', 'NICE_TO_HAVE', 'IF_YOU_INSIST']).optional(),
+  type: z.enum(['BOOK', 'TRIP', 'CLOTHING', 'ELECTRONICS', 'EXPERIENCE', 'OTHER']).optional(),
   link: z.string().url('Invalid URL').optional().or(z.literal('')),
 });
 
@@ -83,6 +93,7 @@ module.exports = {
   createWishlistSchema,
   updateWishlistSchema,
   createItemSchema,
+  updateItemSchema,
   claimItemSchema,
   validateBody
 };

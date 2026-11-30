@@ -52,6 +52,7 @@ model WishlistItem {
   title       String  // Max 128 chars (enforced in app logic)
   description String? // Max 2048 chars (enforced in app logic)
   priority    String? // "MUST_HAVE", "NICE_TO_HAVE", "IF_YOU_INSIST"
+  type        String? // "BOOK", "TRIP", "CLOTHING", "ELECTRONICS", "EXPERIENCE", "OTHER"
   link        String? // Reference URL
   isClaimed   Boolean @default(false)
   claimedAt   DateTime?

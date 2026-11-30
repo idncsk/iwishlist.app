@@ -28,13 +28,23 @@
     "invalidCredentials": "Neplatný e-mail alebo heslo",
     "somethingWentWrong": "Niečo sa pokazilo. Skúste to prosím znova.",
     "accountCreated": "Účet bol úspešne vytvorený",
-    "welcome": "Vitajte"
+    "welcome": "Vitajte",
+    "fullName": "Meno a priezvisko",
+    "passwordMismatch": "Heslá sa nezhodujú",
+    "passwordTooShort": "Heslo musí mať aspoň 8 znakov"
   },
     "home": {
       "hero": {
-        "title": "jednoduché želania",
-        "subtitle": "Jeden čistý zoznam na všetko, čo skutočne chceš.",
-        "getStarted": "Začať"
+        "title": "darujmi.sk",
+        "subtitle": "Zoznam želaní, ktorý konečne dáva zmysel.",
+        "description": "Vytvor zoznam, pošli odkaz rodine a priateľom. Oni si rezervujú darček — ty nevidíš kto čo vybral.",
+        "getStarted": "Začať zadarmo"
+      },
+      "steps": {
+        "title": "Ako to funguje",
+        "create": "Vytvor zoznam s položkami a nastav dátum expirácie.",
+        "share": "Pošli krátky odkaz cez WhatsApp, e-mail alebo QR kód.",
+        "claim": "Priatelia si rezervujú darček. Ty nevidíš kto čo vybral."
       },
       "features": {
         "title": "Prehľadne",
@@ -58,8 +68,8 @@
         }
       },
     "footer": {
-      "madeWith": "Vytvorené s ❤️ pre lepšie darovanie",
-      "copyright": "© 2024 iwishlist. Všetky práva vyhradené."
+      "madeWith": "Pre lepšie darovanie bez duplicít",
+      "copyright": "© 2026 darujmi.sk"
     }
   },
   "dashboard": {
@@ -80,9 +90,10 @@
       "createFirstWishlist": "Vytvorte svoj prvý zoznam želaní"
     },
     "empty": {
-      "title": "Žiadne aktívne zoznamy želaní",
-      "description": "Začnite vytvorením svojho prvého zoznamu želaní. Zdieľajte ho s priateľmi a rodinou, nech vedia, čo by ste radi dostali."
-    }
+      "title": "Zatiaľ nemáš žiadny zoznam",
+      "description": "Vytvor prvý zoznam želaní a pošli ho blízkym."
+    },
+    "listHint": "Klikni na zoznam pre zobrazenie a zdieľanie"
   },
   "wishlist": {
     "name": "Názov",
@@ -126,6 +137,28 @@
       "mustHave": "Musím mať",
       "niceToHave": "Bolo by fajn",
       "ifYouInsist": "Ak trvate"
+    },
+    "itemTypes": {
+      "book": "Kniha",
+      "trip": "Výlet",
+      "clothing": "Oblečenie",
+      "electronics": "Elektronika",
+      "experience": "Zážitok",
+      "other": "Iné"
+    },
+    "wizard": {
+      "steps": {
+        "createList": "Vytvoriť zoznam",
+        "addItems": "Pridať položky",
+        "share": "Zdieľať"
+      },
+      "moreOptions": "Ďalšie možnosti",
+      "addAnother": "Pridať ďalšiu položku",
+      "goToList": "Prejsť na môj zoznam",
+      "continue": "Pokračovať",
+      "back": "Späť",
+      "itemType": "Typ",
+      "itemsAdded": "položiek pridaných"
     },
     "accessLevels": {
       "public": "Verejný",
@@ -193,6 +226,8 @@
       "removeItem": "Odstrániť položku",
       "createWishlist": "Vytvoriť zoznam želaní",
       "creating": "Vytváranie...",
+      "saving": "Ukladáme...",
+      "passwordKeepCurrent": "Nechajte prázdne pre zachovanie aktuálneho hesla",
       "validation": {
         "nameRequired": "Názov zoznamu želaní je povinný",
         "nameMaxLength": "Názov môže mať najviac 64 znakov",
@@ -219,7 +254,8 @@
       "passwordRequired": "Pre prístup k tomuto zoznamu želaní je potrebné heslo",
       "invalidPassword": "Neplatné heslo",
       "loginRequired": "Pre rezervovanie položiek sa prosím prihláste",
-      "notFound": "Tento zoznam želaní už nie je dostupný"
+      "notFound": "Tento zoznam želaní už nie je dostupný",
+      "cannotDeleteClaimed": "Rezervované položky nie je možné vymazať"
     },
     "share": {
       "title": "Zdieľajte tento zoznam",

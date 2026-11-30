@@ -6,8 +6,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "iwishlist - Gift Wishlist App",
-  description: "A simple, secure gift wishlist application for sharing your wishes with friends and family",
+  title: "darujmi.sk — Zoznamy želaní",
+  description: "Jednoduchá aplikácia na zdieľanie zoznamov želaní s priateľmi a rodinou.",
 };
 
 export default function RootLayout({
@@ -16,13 +16,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="sk" suppressHydrationWarning>
       <body className={inter.className}>
-        <Providers>
-          <div className="min-h-screen bg-background text-foreground">
-            {children}
-          </div>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

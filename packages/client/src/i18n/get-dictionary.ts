@@ -36,6 +36,9 @@ export interface Dictionary {
     somethingWentWrong: string
     accountCreated: string
     welcome: string
+    fullName: string
+    passwordMismatch: string
+    passwordTooShort: string
   }
 
   // Home page
@@ -43,7 +46,14 @@ export interface Dictionary {
     hero: {
       title: string
       subtitle: string
+      description: string
       getStarted: string
+    }
+    steps: {
+      title: string
+      create: string
+      share: string
+      claim: string
     }
     features: {
       title: string
@@ -75,6 +85,7 @@ export interface Dictionary {
   // Dashboard
   dashboard: {
     welcome: string
+    listHint: string
     stats: {
       activeLists: string
       totalItems: string
@@ -139,6 +150,28 @@ export interface Dictionary {
       mustHave: string
       niceToHave: string
       ifYouInsist: string
+    }
+    itemTypes: {
+      book: string
+      trip: string
+      clothing: string
+      electronics: string
+      experience: string
+      other: string
+    }
+    wizard: {
+      steps: {
+        createList: string
+        addItems: string
+        share: string
+      }
+      moreOptions: string
+      addAnother: string
+      goToList: string
+      continue: string
+      back: string
+      itemType: string
+      itemsAdded: string
     }
     accessLevels: {
       public: string
@@ -206,6 +239,8 @@ export interface Dictionary {
       removeItem: string
       createWishlist: string
       creating: string
+      saving: string
+      passwordKeepCurrent: string
       validation: {
         nameRequired: string
         nameMaxLength: string
@@ -233,6 +268,7 @@ export interface Dictionary {
       invalidPassword: string
       loginRequired: string
       notFound: string
+      cannotDeleteClaimed: string
     }
     share: {
       title: string

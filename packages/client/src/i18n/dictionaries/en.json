@@ -28,13 +28,23 @@
     "invalidCredentials": "Invalid email or password",
     "somethingWentWrong": "Something went wrong. Please try again.",
     "accountCreated": "Account created successfully",
-    "welcome": "Welcome"
+    "welcome": "Welcome",
+    "fullName": "Full name",
+    "passwordMismatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 8 characters"
   },
     "home": {
       "hero": {
-        "title": "gentle gifting",
-        "subtitle": "One clean wishlist for everything you actually want.",
-        "getStarted": "Get started"
+        "title": "darujmi.sk",
+        "subtitle": "A wishlist that finally makes sense.",
+        "description": "Create a list, share the link with friends and family. They reserve gifts — you never see who picked what.",
+        "getStarted": "Get started free"
+      },
+      "steps": {
+        "title": "How it works",
+        "create": "Create a list with items and set an expiry date.",
+        "share": "Share the short link via WhatsApp, email, or QR code.",
+        "claim": "Friends reserve gifts. You never see who picked what."
       },
       "features": {
         "title": "Highlights",
@@ -58,8 +68,8 @@
         }
       },
     "footer": {
-      "madeWith": "Made with ❤️ for better gift-giving",
-      "copyright": "© 2024 iwishlist. All rights reserved."
+      "madeWith": "For better gift-giving without duplicates",
+      "copyright": "© 2026 darujmi.sk"
     }
   },
   "dashboard": {
@@ -80,9 +90,10 @@
       "createFirstWishlist": "Create your first wishlist"
     },
     "empty": {
-      "title": "No active wishlists",
-      "description": "Get started by creating your first wishlist. Share it with friends and family so they know exactly what you'd love to receive."
-    }
+      "title": "No wishlists yet",
+      "description": "Create your first wishlist and share it with loved ones."
+    },
+    "listHint": "Click a list to view and share it"
   },
   "wishlist": {
     "name": "Name",
@@ -126,6 +137,28 @@
       "mustHave": "Must have",
       "niceToHave": "Nice to have",
       "ifYouInsist": "If you insist"
+    },
+    "itemTypes": {
+      "book": "Book",
+      "trip": "Trip",
+      "clothing": "Clothing",
+      "electronics": "Electronics",
+      "experience": "Experience",
+      "other": "Other"
+    },
+    "wizard": {
+      "steps": {
+        "createList": "Create list",
+        "addItems": "Add items",
+        "share": "Share"
+      },
+      "moreOptions": "More options",
+      "addAnother": "Add another item",
+      "goToList": "Go to my list",
+      "continue": "Continue",
+      "back": "Back",
+      "itemType": "Type",
+      "itemsAdded": "items added"
     },
     "accessLevels": {
       "public": "Public",
@@ -193,6 +226,8 @@
       "removeItem": "Remove Item",
       "createWishlist": "Create Wishlist",
       "creating": "Creating...",
+      "saving": "Saving...",
+      "passwordKeepCurrent": "Leave blank to keep current password",
       "validation": {
         "nameRequired": "Wishlist name is required",
         "nameMaxLength": "Name must be 64 characters or less",
@@ -219,7 +254,8 @@
       "passwordRequired": "Password required to access this wishlist",
       "invalidPassword": "Invalid password",
       "loginRequired": "Please log in to claim items",
-      "notFound": "This wishlist is no longer available"
+      "notFound": "This wishlist is no longer available",
+      "cannotDeleteClaimed": "Claimed items cannot be deleted"
     },
     "share": {
       "title": "Share this list",

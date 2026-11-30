@@ -4,7 +4,7 @@ const { prisma } = require('../lib/prisma');
 const { hashPassword } = require('../lib/password');
 const { generateShortId } = require('../lib/short-id');
 const { authenticateToken, optionalAuth } = require('../lib/jwt');
-const { validateBody, createWishlistSchema, updateWishlistSchema, claimItemSchema } = require('../lib/validation');
+const { validateBody, createWishlistSchema, updateWishlistSchema, createItemSchema, updateItemSchema, claimItemSchema } = require('../lib/validation');
 
 /**
  * GET /api/wishlists
@@ -105,6 +105,7 @@ router.post('/', authenticateToken, validateBody(createWishlistSchema), async (r
               title: item.title,
               description: item.description || null,
               priority: item.priority || null,
+              type: item.type || null,
               link: item.link || null,
               wishlistId: newWishlist.id
             }
@@ -201,8 +202,12 @@ router.put('/:id', authenticateToken, validateBody(updateWishlistSchema), async 
       return res.status(404).json({ error: 'Wishlist not found or access denied' });
     }
 
-    // Hash password if provided
-    if (updateData.password) {
+    // Clear password when switching to public
+    if (updateData.accessLevel === 'public') {
+      updateData.password = null;
+    } else if (!updateData.password) {
+      delete updateData.password;
+    } else {
       updateData.password = await hashPassword(updateData.password);
     }
 
@@ -226,6 +231,101 @@ router.put('/:id', authenticateToken, validateBody(updateWishlistSchema), async 
 
   } catch (error) {
     console.error('Wishlist update error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+/**
+ * POST /api/wishlists/:id/items
+ */
+router.post('/:id/items', authenticateToken, validateBody(createItemSchema), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user.userId;
+    const { title, description, priority, type, link } = req.validatedBody;
+
+    const wishlist = await prisma.wishlist.findFirst({ where: { id, userId } });
+    if (!wishlist) {
+      return res.status(404).json({ error: 'Wishlist not found or access denied' });
+    }
+
+    const item = await prisma.wishlistItem.create({
+      data: {
+        title,
+        description: description || null,
+        priority: priority || null,
+        type: type || null,
+        link: link || null,
+        wishlistId: id,
+      },
+    });
+
+    res.status(201).json(item);
+  } catch (error) {
+    console.error('Item create error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+/**
+ * PUT /api/wishlists/:id/items/:itemId
+ */
+router.put('/:id/items/:itemId', authenticateToken, validateBody(updateItemSchema), async (req, res) => {
+  try {
+    const { id, itemId } = req.params;
+    const userId = req.user.userId;
+    const data = req.validatedBody;
+
+    const item = await prisma.wishlistItem.findFirst({
+      where: { id: itemId, wishlistId: id, wishlist: { userId } },
+    });
+
+    if (!item) {
+      return res.status(404).json({ error: 'Item not found or access denied' });
+    }
+
+    const updated = await prisma.wishlistItem.update({
+      where: { id: itemId },
+      data: {
+        ...(data.title !== undefined && { title: data.title }),
+        ...(data.description !== undefined && { description: data.description || null }),
+        ...(data.priority !== undefined && { priority: data.priority || null }),
+        ...(data.type !== undefined && { type: data.type || null }),
+        ...(data.link !== undefined && { link: data.link || null }),
+      },
+    });
+
+    res.json(updated);
+  } catch (error) {
+    console.error('Item update error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+/**
+ * DELETE /api/wishlists/:id/items/:itemId
+ */
+router.delete('/:id/items/:itemId', authenticateToken, async (req, res) => {
+  try {
+    const { id, itemId } = req.params;
+    const userId = req.user.userId;
+
+    const item = await prisma.wishlistItem.findFirst({
+      where: { id: itemId, wishlistId: id, wishlist: { userId } },
+    });
+
+    if (!item) {
+      return res.status(404).json({ error: 'Item not found or access denied' });
+    }
+
+    if (item.isClaimed) {
+      return res.status(409).json({ error: 'Cannot delete a claimed item' });
+    }
+
+    await prisma.wishlistItem.delete({ where: { id: itemId } });
+    res.json({ message: 'Item deleted successfully' });
+  } catch (error) {
+    console.error('Item delete error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -262,29 +362,14 @@ router.delete('/:id', authenticateToken, async (req, res) => {
 
 /**
  * POST /api/wishlists/:id/claim
- * Claim an item in a wishlist
+ * Claim an item in a wishlist (requires authentication)
  */
-router.post('/:id/claim', validateBody(claimItemSchema), async (req, res) => {
+router.post('/:id/claim', authenticateToken, validateBody(claimItemSchema), async (req, res) => {
   try {
     const { id: wishlistId } = req.params;
-    const { itemId, claimerEmail, claimerName } = req.validatedBody;
-
-    // For anonymous claims, we need email and name
-    // For authenticated users, we can use their info
-    let finalClaimerEmail = claimerEmail;
-    let finalClaimerName = claimerName;
-
-    // If user is authenticated, use their info as fallback
-    if (req.user) {
-      finalClaimerEmail = claimerEmail || req.user.email;
-      finalClaimerName = claimerName || req.user.name || req.user.email;
-    }
-
-    if (!finalClaimerEmail || !finalClaimerName) {
-      return res.status(400).json({
-        error: 'Email and name are required to claim an item'
-      });
-    }
+    const { itemId } = req.validatedBody;
+    const finalClaimerEmail = req.user.email;
+    const finalClaimerName = req.user.name || req.user.email;
 
     // Verify the item exists and belongs to this wishlist
     const item = await prisma.wishlistItem.findFirst({

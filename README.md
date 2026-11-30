@@ -1,6 +1,6 @@
 # iwishlist - Gift Wishlist Application
 
-A simple, secure, and minimalistic web application for managing personal wish lists and sharing them with friends and family.
+A simple, secure and minimalistic web application for managing personal wish lists and sharing them with friends and family.
 
 ## 🏗️ Project Structure
 

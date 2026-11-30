@@ -1,69 +1,91 @@
-"use client"
+'use client'
 
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/auth-context'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useLocale, useTranslations } from '@/i18n/context'
+import { wishlistsAPI, type WishlistDetail, APIError } from '@/lib/api'
+import { PageLoading } from '@/components/page-loading'
+import { PageShell } from '@/components/page-shell'
+import { WishlistForm, type WishlistFormInitial, type DraftItem } from '@/components/wishlist-form'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, Loader2 } from 'lucide-react'
 
 export default function EditWishlistPage() {
-  const { user, loading } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const params = useParams()
+  const locale = useLocale()
+  const t = useTranslations()
   const wishlistId = params.id as string
-  const locale = params.locale as string
+
+  const [initial, setInitial] = useState<WishlistFormInitial | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const load = useCallback(async () => {
+    try {
+      const data: WishlistDetail = await wishlistsAPI.getWishlist(wishlistId)
+
+      if (!user || data.userId !== user.id) {
+        setError(t.wishlist.messages.notFound)
+        return
+      }
+
+      setInitial({
+        name: data.name,
+        description: data.description ?? '',
+        occasion: data.occasion ?? '',
+        expiresAt: data.expiresAt ? new Date(data.expiresAt).toISOString().slice(0, 10) : '',
+        accessLevel: data.accessLevel as WishlistFormInitial['accessLevel'],
+        status: (['active', 'fulfilled', 'canceled'].includes(data.status)
+          ? data.status
+          : 'active') as WishlistFormInitial['status'],
+        items: data.items.length
+          ? data.items.map((item) => ({
+              id: item.id,
+              title: item.title,
+              note: item.description ?? '',
+              link: item.link ?? '',
+              priority: item.priority ?? '',
+              type: (item.type ?? '') as DraftItem['type'],
+              isClaimed: item.isClaimed,
+            }))
+          : [{ id: `new-${Date.now()}`, title: '', note: '', link: '', priority: '', type: '', isNew: true }],
+      })
+    } catch (err) {
+      setError(err instanceof APIError && err.status === 404 ? t.wishlist.messages.notFound : t.auth.somethingWentWrong)
+    } finally {
+      setLoading(false)
+    }
+  }, [t, user, wishlistId])
 
   useEffect(() => {
-    // For now, redirect back to the wishlist view with proper locale
-    // TODO: Implement full edit functionality
-    if (wishlistId && locale) {
-      const timer = setTimeout(() => {
-        router.push(`/${locale}/wishlists/${wishlistId}`)
-      }, 2000)
-      return () => clearTimeout(timer)
+    if (authLoading) return
+    if (!user) {
+      router.push(`/${locale}/auth/signin`)
+      return
     }
-  }, [wishlistId, locale, router])
+    load()
+  }, [authLoading, user, router, locale, load])
 
-  if (loading) {
+  if (authLoading || loading) return <PageLoading />
+
+  if (error) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardContent className="flex items-center justify-center p-6">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            <span className="ml-2 text-muted-foreground">Loading...</span>
-          </CardContent>
-        </Card>
-      </div>
+      <PageShell width="md" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+        <p className="font-medium">{error}</p>
+        <Button onClick={() => router.push(`/${locale}/dashboard`)}>{t.nav.dashboard}</Button>
+      </PageShell>
     )
   }
 
-  if (!user) {
-    router.push(`/${locale}/auth/signin`)
-    return null
-  }
+  if (!initial) return null
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Edit Feature Coming Soon</CardTitle>
-          <CardDescription>
-            The edit functionality is being developed. Redirecting you back to the wishlist...
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <Button
-            variant="outline"
-            onClick={() => router.push(`/${locale}/wishlists/${wishlistId}`)}
-            className="w-full"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Go Back Now
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+    <WishlistForm
+      wishlistId={wishlistId}
+      initial={initial}
+      onCancel={() => router.push(`/${locale}/wishlists/${wishlistId}`)}
+    />
   )
 }
