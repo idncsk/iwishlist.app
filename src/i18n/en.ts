@@ -6,7 +6,7 @@ const en = {
   },
   common: {
     language: "Language",
-    languages: { en: "English", sk: "Slovenčina" },
+    languages: { en: "English", sk: "Slovenčina", de: "Deutsch" },
     loading: "Loading…",
     save: "Save",
     cancel: "Cancel",
@@ -23,6 +23,7 @@ const en = {
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "Auto",
+    snow: "Snow",
   },
   auth: {
     title: "Sign in to {site}",

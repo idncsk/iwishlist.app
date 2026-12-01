@@ -1,14 +1,15 @@
 "use client";
-import { LanguagesIcon, LayoutListIcon, LogOutIcon, MonitorIcon, MoonIcon, SunIcon, UserIcon } from "lucide-react";
+import { LanguagesIcon, SnowflakeIcon, LayoutListIcon, LogOutIcon, MonitorIcon, MoonIcon, SunIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTheme, type Theme } from "@/components/theme";
-import { useTransition } from "react";
+import { setSnowEnabled, snowEnabled, subscribeSnow, useTheme, type Theme } from "@/components/theme";
+import { useSyncExternalStore, useTransition } from "react";
 import { setLocale } from "@/app/actions/locale";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -47,10 +48,30 @@ function LanguageItems() {
   );
 }
 
+function SnowToggle() {
+  const { t } = useI18n();
+  const { siteTheme } = useTheme();
+  const on = useSyncExternalStore(subscribeSnow, snowEnabled, () => true);
+  if (siteTheme !== "christmas") return null;
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <DropdownMenuCheckboxItem
+        checked={on}
+        onCheckedChange={(v) => setSnowEnabled(v === true)}
+        onSelect={(e) => e.preventDefault()}
+      >
+        <SnowflakeIcon /> {t.nav.snow}
+      </DropdownMenuCheckboxItem>
+    </>
+  );
+}
+
 function ThemeItems() {
   const { t } = useI18n();
   const { theme, setTheme } = useTheme();
   return (
+    <>
     <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as Theme)}>
       <DropdownMenuRadioItem value="light">
         <SunIcon /> {t.nav.themeLight}
@@ -62,6 +83,8 @@ function ThemeItems() {
         <MonitorIcon /> {t.nav.themeSystem}
       </DropdownMenuRadioItem>
     </DropdownMenuRadioGroup>
+    <SnowToggle />
+    </>
   );
 }
 

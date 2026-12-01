@@ -8,7 +8,7 @@ const sk: Dictionary = {
   },
   common: {
     language: "Jazyk",
-    languages: { en: "English", sk: "Slovenčina" },
+    languages: { en: "English", sk: "Slovenčina", de: "Deutsch" },
     loading: "Načítavam…",
     save: "Uložiť",
     cancel: "Zrušiť",
@@ -25,6 +25,7 @@ const sk: Dictionary = {
     themeLight: "Svetlý",
     themeDark: "Tmavý",
     themeSystem: "Automaticky",
+    snow: "Sneženie",
   },
   auth: {
     title: "Prihlás sa do {site}",

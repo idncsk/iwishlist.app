@@ -6,7 +6,7 @@ export async function SiteFooter() {
   const [site, locale] = await Promise.all([getSite(), getLocale()]);
   const t = getDictionary(locale);
   return (
-    <footer className="border-t">
+    <footer className="snowdrift border-t">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p>
           {site.name} · {t.footer.tagline}

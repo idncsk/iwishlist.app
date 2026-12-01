@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: PageProps<"/l/[code]">): Prom
       title,
       description,
       siteName: site.name,
-      locale: site.locale === "sk" ? "sk_SK" : "en_US",
+      locale: ({ en: "en_US", sk: "sk_SK", de: "de_DE" } as const)[site.locale],
       // Version param busts Facebook's preview cache when the list changes.
       images: [{ url: `${url}/og?v=${list.updatedAt.getTime().toString(36)}`, width: 1200, height: 630, alt: title }],
     },

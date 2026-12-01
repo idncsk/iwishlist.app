@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { THEME_SETTINGS } from "./themes";
 
 /**
  * A "site" is one domain/brand served by this single deployment
@@ -6,7 +7,7 @@ import { z } from "zod";
  * (JSON array); the first entry is the default. See docs/PRD.md §5.5.
  */
 
-export const LOCALES = ["en", "sk"] as const;
+export const LOCALES = ["en", "sk", "de"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 const siteSchema = z.object({
@@ -18,7 +19,8 @@ const siteSchema = z.object({
   locale: z.enum(LOCALES),
   /** Sender for transactional email, e.g. "iWishlist <hello@iwishlist.app>". */
   mailFrom: z.string().optional(),
-  theme: z.string().default("default"),
+  /** Visual theme: "default", "christmas", or "auto" (seasonal by date). See lib/themes.ts. */
+  theme: z.enum(THEME_SETTINGS).default("auto"),
   /** Operator shown on legal pages (GDPR controller), e.g. "Jane Doe, Bratislava". */
   operator: z.string().optional(),
   /** Contact for privacy / data requests. */
