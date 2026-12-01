@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the iwishlist SQLite database
+
+[Service]
+Type=oneshot
+User=iwishlist
+WorkingDirectory=/opt/iwishlist/current
+Environment=DATABASE_URL=file:/var/lib/iwishlist/iwishlist.db BACKUP_DIR=/var/backups/iwishlist BACKUP_KEEP=14
+ExecStart=/usr/bin/node scripts/backup.mjs

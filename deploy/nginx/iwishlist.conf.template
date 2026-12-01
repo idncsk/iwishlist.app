@@ -1,0 +1,117 @@
+# nginx in front of the app: TLS termination, www → bare-domain redirects,
+# HTTP → HTTPS. One server block per domain listed in SITES.
+#
+# Host nginx:    UPSTREAM=127.0.0.1:3000 envsubst '${UPSTREAM}' \
+#                  < iwishlist.conf.template > /etc/nginx/sites-available/iwishlist.conf
+# Compose nginx: mounted as /etc/nginx/templates/default.conf.template (UPSTREAM=app:3000)
+#
+# Certificates (once per domain):
+#   certbot certonly --webroot -w /var/www/certbot -d iwishlist.app -d www.iwishlist.app
+#   certbot certonly --webroot -w /var/www/certbot -d darujmi.sk -d www.darujmi.sk
+
+upstream iwishlist_app {
+    server ${UPSTREAM};
+    keepalive 16;
+}
+
+# Plain HTTP: ACME challenges, everything else → HTTPS on the bare domain.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name iwishlist.app www.iwishlist.app darujmi.sk www.darujmi.sk;
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+
+    location / {
+        set $bare $host;
+        if ($host ~* ^www\.(.+)$) { set $bare $1; }
+        return 301 https://$bare$request_uri;
+    }
+}
+
+# Shared proxy settings (inlined per server below).
+# - Host is passed through unchanged: the app picks the site (brand, language,
+#   share URLs) from it and rejects hosts that aren't in SITES.
+# - X-Forwarded-For feeds rate limiting.
+
+# ── iwishlist.app ───────────────────────────────────────────────────────
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.iwishlist.app;
+    ssl_certificate     /etc/letsencrypt/live/iwishlist.app/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/iwishlist.app/privkey.pem;
+    return 301 https://iwishlist.app$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name iwishlist.app;
+    ssl_certificate     /etc/letsencrypt/live/iwishlist.app/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/iwishlist.app/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    client_max_body_size 1m;
+
+    location / {
+        proxy_pass http://iwishlist_app;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 60s;
+    }
+
+    location /_next/static/ {
+        proxy_pass http://iwishlist_app;
+        proxy_set_header Host $host;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+}
+
+# ── darujmi.sk ──────────────────────────────────────────────────────────
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.darujmi.sk;
+    ssl_certificate     /etc/letsencrypt/live/darujmi.sk/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/darujmi.sk/privkey.pem;
+    return 301 https://darujmi.sk$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name darujmi.sk;
+    ssl_certificate     /etc/letsencrypt/live/darujmi.sk/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/darujmi.sk/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    client_max_body_size 1m;
+
+    location / {
+        proxy_pass http://iwishlist_app;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 60s;
+    }
+
+    location /_next/static/ {
+        proxy_pass http://iwishlist_app;
+        proxy_set_header Host $host;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+}

@@ -1,57 +1,41 @@
-version: '3.8'
+# Docker deployment. TLS is terminated by nginx (on the host or the optional
+# `nginx` service below); the app only listens on plain HTTP.
+#
+#   cp .env.example .env   # fill in SITES, secrets, OAuth keys, SMTP
+#   docker compose up -d --build
+#
+# With nginx on the host: render deploy/nginx/iwishlist.conf.template with UPSTREAM=127.0.0.1:3000.
+# With nginx in compose:  docker compose --profile nginx up -d
 
 services:
   app:
     build: .
-    ports:
-      - "8000:8000"
-      - "3000:3000"
-    environment:
-      - NODE_ENV=production
-      - DATABASE_URL=file:./data/production.db
-      - JWT_SECRET=your-secret-key-change-in-production
-      - PORT=8000
-      - NEXT_PUBLIC_API_URL=http://localhost:8000
-    volumes:
-      - ./data:/app/packages/server/data
+    image: iwishlist:latest
     restart: unless-stopped
-
-  client:
-    build:
-      context: .
-      target: client-builder
-    ports:
-      - "3000:3000"
+    env_file: .env
     environment:
-      - NODE_ENV=development
-      - NEXT_PUBLIC_API_URL=http://localhost:8000
-    command: npm run dev:client
+      DATABASE_URL: file:/data/iwishlist.db
+      TZ: ${TZ:-Europe/Bratislava}
     volumes:
-      - ./packages/client:/app/packages/client
-      - /app/packages/client/node_modules
-    depends_on:
-      - app
-    profiles:
-      - dev
-
-  server:
-    build:
-      context: .
-      target: server-builder
+      - data:/data
     ports:
-      - "8000:8000"
-    environment:
-      - NODE_ENV=development
-      - DATABASE_URL=file:./data/development.db
-      - JWT_SECRET=dev-secret-key
-      - PORT=8000
-    command: npm run dev:server
+      - "127.0.0.1:3000:3000"
+
+  nginx:
+    profiles: ["nginx"]
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
     volumes:
-      - ./packages/server:/app/packages/server
-      - /app/packages/server/node_modules
-      - ./data:/app/packages/server/data
-    profiles:
-      - dev
+      - ./deploy/nginx/iwishlist.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    environment:
+      # Inside compose nginx reaches the app by service name.
+      UPSTREAM: app:3000
 
 volumes:
   data:
