@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { connection } from "next/server";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Providers } from "@/components/providers";
+import { WinterScene } from "@/components/decor/winter-scene";
+import { Snowfall } from "@/components/decor/snowfall";
 import { THEME_SCRIPT } from "@/components/theme";
+import { resolveSiteTheme } from "@/lib/themes";
 import { getDictionary } from "@/i18n";
 import { getLocale, getSite } from "@/lib/request-context";
 import "./globals.css";
@@ -37,10 +41,13 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [site, locale] = await Promise.all([getSite(), getLocale()]);
+  await connection(); // seasonal theme depends on today's date: request time only
+  const siteTheme = resolveSiteTheme(site.theme, new Date());
   return (
     <html
       lang={locale}
       data-site={site.id}
+      data-theme={siteTheme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -49,10 +56,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <Providers t={getDictionary(locale)} locale={locale} siteName={site.name}>
-          <SiteHeader />
-          <div className="flex flex-1 flex-col">{children}</div>
-          <SiteFooter />
+        <Providers t={getDictionary(locale)} locale={locale} siteName={site.name} siteTheme={siteTheme}>
+          {siteTheme === "christmas" && (
+            <>
+              <WinterScene />
+              <Snowfall />
+            </>
+          )}
+          {/* Content sits above the decorative background layer. */}
+          <div className="relative z-10 flex min-h-full flex-1 flex-col">
+            <SiteHeader />
+            <div className="flex flex-1 flex-col">{children}</div>
+            <SiteFooter />
+          </div>
         </Providers>
       </body>
     </html>

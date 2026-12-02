@@ -56,6 +56,11 @@ export function reservationRecipients(listId: string, itemIds?: string[]): Recip
     .all();
 }
 
+/** Occasion name used mid-sentence: lowercase, except German nouns stay capitalised. */
+function occasionInSentence(name: string, locale: string) {
+  return locale === "de" ? name : name.toLowerCase();
+}
+
 async function send(kind: "removed" | "closed" | "reminder", r: Recipient) {
   const site = getSiteById(r.siteId);
   const locale = isLocale(r.locale) ? r.locale : site.locale;
@@ -65,7 +70,7 @@ async function send(kind: "removed" | "closed" | "reminder", r: Recipient) {
     name: firstName(r.ownerName),
     item: r.item,
     list: r.list,
-    occasion: r.occasion ? t.occasions[r.occasion as keyof typeof t.occasions].toLowerCase() : t.email.occasionFallback,
+    occasion: r.occasion ? occasionInSentence(t.occasions[r.occasion as keyof typeof t.occasions], locale) : t.email.occasionFallback,
     date: r.eventDate ? formatDate(r.eventDate, locale) : "",
   };
   const url = `${site.origin}/l/${r.shareCode}`;

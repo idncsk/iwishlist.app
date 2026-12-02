@@ -35,10 +35,12 @@ export const OCCASION_ICONS: Record<Occasion, LucideIcon> = {
   other: GiftIcon,
 };
 
+const INTL_LOCALES = { en: "en-GB", sk: "sk-SK", de: "de-DE" } as const;
+
 /** Formats a YYYY-MM-DD date for display without timezone drift. */
 export function formatDate(date: string, locale: string) {
   const [y, m, d] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale === "sk" ? "sk-SK" : "en-GB", {
+  return new Intl.DateTimeFormat(INTL_LOCALES[locale as keyof typeof INTL_LOCALES] ?? "en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",

@@ -8,7 +8,7 @@
 | Date | 2026-11-30 |
 | Supersedes | `prd.txt`, `prd-claude.md`, `prd-chatgpt.md`, `Project Requirements.txt` (removed; see git tag `legacy-v0`) |
 | Domains | `iwishlist.app` (primary, international) and `darujmi.sk` (Slovakia-focused), served by one backend. Both are configurable (see 5.5). |
-| Languages | English and Slovak. The default depends on the domain. |
+| Languages | English, Slovak and German. The default depends on the domain. |
 
 Priority key: **[M]** Must (MVP), **[S]** Should (MVP if cheap, otherwise next release), **[C]** Could (Phase 2).
 
@@ -231,7 +231,7 @@ Email goes through any SMTP server configured by env vars. Every non-transaction
 - Mobile-first, clean "paper" aesthetic with lots of whitespace, plus a light and dark theme. The seasonal Christmas theme is optional.
 - At most 3 clicks for any core action. Error messages are clear and human.
 - WCAG 2.1 AA: keyboard navigation, visible focus, screen-reader labels, contrast, and alt text.
-- i18n: **English and Slovak**. The default comes from the domain (`iwishlist.app` → EN, `darujmi.sk` → SK). The user's saved preference wins over that, then a manual switch. Adding a language must not require code changes outside the dictionaries.
+- i18n: **English, Slovak and German** (legal pages in DE fall back to English for now). The default comes from the domain (`iwishlist.app` → EN, `darujmi.sk` → SK). The user's saved preference wins over that, then a manual switch. Adding a language must not require code changes outside the dictionaries.
 
 ### 4.4 Performance
 - LCP under 2 s on 4G for list pages. FCP under 1 s on desktop.
@@ -325,7 +325,7 @@ One process and one database serve every configured domain. A **site** is a smal
 | SITE-5 | Share URLs, emails, and `<link rel="canonical">` use the list's own `siteId`, so a Slovak owner's links always say `darujmi.sk` wherever they are viewed. | M |
 | SITE-6 | Auth callbacks are built per site (`https://{host}/api/auth/callback/{provider}`), and every site's callback is registered with Google and Meta. Session cookies are host-only, so a user signs in separately on each domain, with the same account. | M |
 | SITE-7 | `www.` variants redirect (301) to the bare host. That redirect happens in nginx. | M |
-| SITE-8 | Optional per-site theme (for example a Christmas theme on darujmi.sk in December) | C |
+| SITE-8 | Per-site visual theme: `default`, `christmas`, or `auto` (seasonal by date; Christmas runs Dec 1 – Jan 6). The Christmas theme adds a festive palette, an animated snowfall background (respects reduced motion; visitors can switch the snow off), a parallax winter scene at the bottom (layered fir trees on snowy hills, a snowman) with Santa's sleigh crossing the sky now and then, and a footer snowdrift. | Done |
 
 ---
 

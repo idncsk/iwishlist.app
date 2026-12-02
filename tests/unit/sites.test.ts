@@ -31,7 +31,7 @@ describe("sites", () => {
     expect(s.getDefaultSite().origin).toBe("http://localhost:3000");
   });
   it("fails fast on invalid config", async () => {
-    const s = await load({ SITES: JSON.stringify([{ id: "x", host: "a.b", name: "A", locale: "de" }]) });
+    const s = await load({ SITES: JSON.stringify([{ id: "x", host: "a.b", name: "A", locale: "fr" }]) });
     expect(() => s.getSites()).toThrow(/Invalid SITES/);
     const s2 = await load({ SITES: JSON.stringify([SITES[0], { ...SITES[1], host: "iwishlist.app" }]) });
     expect(() => s2.getSites()).toThrow(/Duplicate/);

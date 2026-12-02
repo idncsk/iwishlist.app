@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import type { SiteTheme } from "@/lib/themes";
 
 export type Theme = "light" | "dark" | "system";
 const KEY = "theme";
@@ -25,8 +26,41 @@ function applyTheme(theme: Theme) {
   return dark;
 }
 
-type Ctx = { theme: Theme; resolved: "light" | "dark"; setTheme: (t: Theme) => void };
-const ThemeCtx = createContext<Ctx>({ theme: "system", resolved: "light", setTheme: () => {} });
+type Ctx = {
+  theme: Theme;
+  resolved: "light" | "dark";
+  setTheme: (t: Theme) => void;
+  /** Visual theme of the current site (e.g. "christmas"), see lib/themes.ts. */
+  siteTheme: SiteTheme;
+};
+const ThemeCtx = createContext<Ctx>({ theme: "system", resolved: "light", setTheme: () => {}, siteTheme: "default" });
+
+/* Snow on/off: a per-viewer convenience in localStorage, shared by the
+   snowfall canvas and the menu toggle. */
+const SNOW_KEY = "snow";
+const snowListeners = new Set<() => void>();
+
+export function snowEnabled(): boolean {
+  try {
+    return localStorage.getItem(SNOW_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function setSnowEnabled(on: boolean) {
+  try {
+    localStorage.setItem(SNOW_KEY, on ? "on" : "off");
+  } catch {}
+  snowListeners.forEach((l) => l());
+}
+
+export function subscribeSnow(cb: () => void) {
+  snowListeners.add(cb);
+  return () => {
+    snowListeners.delete(cb);
+  };
+}
 
 const subscribeSystem = (cb: () => void) => {
   const m = mq();
@@ -34,7 +68,7 @@ const subscribeSystem = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider({ siteTheme, children }: { siteTheme: SiteTheme; children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => (typeof window === "undefined" ? "system" : readTheme()));
   const systemDark = useSyncExternalStore(subscribeSystem, () => mq().matches, () => false);
   const resolved = theme === "dark" || (theme === "system" && systemDark) ? "dark" : "light";
@@ -50,7 +84,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeState(t);
   }, []);
 
-  return <ThemeCtx.Provider value={{ theme, resolved, setTheme }}>{children}</ThemeCtx.Provider>;
+  return <ThemeCtx.Provider value={{ theme, resolved, setTheme, siteTheme }}>{children}</ThemeCtx.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeCtx);
