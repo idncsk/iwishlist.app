@@ -22,7 +22,8 @@ npm run dev
 
 | Script | |
 |---|---|
-| `npm run dev` / `build` / `start` | Next.js |
+| `npm run dev` / `build` | Next.js |
+| `npm run start` | Runs the production build in place: loads `.env`, copies static assets, keeps the database in `./data` |
 | `npm test` | Unit tests (Vitest) |
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
 | `npm run db:generate` | Create a SQL migration after editing `src/db/schema.ts` |

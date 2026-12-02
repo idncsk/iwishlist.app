@@ -36,8 +36,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="border-t bg-muted/30">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-16">
+      <section className="px-4 py-16">
+        {/* Frosted panel: keeps the text readable over the seasonal backdrop. */}
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 rounded-3xl border bg-background/70 p-6 shadow-sm backdrop-blur-md sm:p-10">
           <h2 className="text-2xl font-semibold tracking-tight">{l.stepsTitle}</h2>
           <ol className="grid gap-6 sm:grid-cols-3">
             {l.steps.map((s, i) => (
