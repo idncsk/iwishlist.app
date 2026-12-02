@@ -1,47 +1,79 @@
 #!/usr/bin/env bash
-# Build and (re)start iwishlist in an LXC provisioned by setup-lxc.sh. Idempotent.
+# Build and (re)start iwishlist on a host provisioned by setup-lxc.sh. Idempotent.
 # Builds into a fresh release directory and switches the `current` symlink,
-# so a failed build never takes the running app down. Run as root.
+# so a failed build never takes the running app down.
+#
+# Run as root, or as the app user (with sudo rights for systemctl).
+# Settings come from the file setup-lxc.sh saved; flags override them:
+#
+#   scripts/deploy.sh
+#   scripts/deploy.sh --branch staging --no-pull
+#   scripts/deploy.sh --help
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/config.sh"
 
-SRC=/opt/iwishlist/src
-RELEASES=/opt/iwishlist/releases
-BRANCH="${BRANCH:-main}"
+PULL=1
+iw_parse "$@"
+for arg in "${IW_REST[@]}"; do
+  case "$arg" in
+    --no-pull) PULL=0 ;;
+    -h | --help)
+      echo "Usage: $0 [options]"; echo; iw_usage
+      echo "  --no-pull          build the checkout as it is (no git fetch/merge)"
+      exit 0 ;;
+    *) echo "Unknown option: $arg (see --help)" >&2; exit 2 ;;
+  esac
+done
 
-cd "$SRC"
-sudo -u iwishlist git fetch --quiet origin "$BRANCH"
-sudo -u iwishlist git checkout --quiet "$BRANCH"
-sudo -u iwishlist git reset --quiet --hard "origin/$BRANCH"
-REV=$(git rev-parse --short HEAD)
+echo ">> Settings:"; iw_print
+cd "$SRC_DIR"
 
-sudo -u iwishlist npm ci --no-audit --no-fund
-sudo -u iwishlist NEXT_TELEMETRY_DISABLED=1 npm run build
+if [[ $PULL -eq 1 ]]; then
+  as_app git fetch --quiet origin "$BRANCH"
+  as_app git checkout --quiet "$BRANCH"
+  # Fast-forward only: never throws away local commits or edits in the checkout.
+  as_app git merge --quiet --ff-only "origin/$BRANCH"
+fi
+REV=$(as_app git rev-parse --short HEAD)
 
-DEST="$RELEASES/$(date +%Y%m%d-%H%M%S)-$REV"
-install -d -o iwishlist -g iwishlist "$DEST"
-cp -a .next/standalone/. "$DEST/"
-cp -a .next/static "$DEST/.next/static"
-cp -a public "$DEST/public"
-install -d -o iwishlist -g iwishlist "$DEST/scripts"
-cp scripts/backup.mjs "$DEST/scripts/"
-chown -R iwishlist:iwishlist "$DEST"
+as_app npm ci --no-audit --no-fund
+as_app env NEXT_TELEMETRY_DISABLED=1 npm run build
 
-# Back up the database before migrations run on start.
-if [[ -f /var/lib/iwishlist/iwishlist.db && -e /opt/iwishlist/current ]]; then
-  systemctl start iwishlist-backup.service || echo "!! pre-deploy backup failed"
+if [[ ! -f .next/standalone/server.js ]]; then
+  {
+    echo "!! The build did not produce .next/standalone/server.js."
+    echo "   next.config.ts must keep output: \"standalone\". Contents of .next:"
+    ls -la .next || true
+  } >&2
+  exit 1
 fi
 
-ln -sfn "$DEST" /opt/iwishlist/current
-systemctl restart iwishlist.service
+DEST="$APP_DIR/releases/$(date +%Y%m%d-%H%M%S)-$REV"
+as_app mkdir -p "$DEST/scripts"
+as_app cp -a .next/standalone/. "$DEST/"
+as_app cp -a .next/static "$DEST/.next/static"
+as_app cp -a public "$DEST/public"
+as_app cp scripts/backup.mjs "$DEST/scripts/"
+
+# Keep the units in step with the settings (cheap; reloads systemd only on change).
+iw_install_units
+
+# Back up the database before migrations run on start.
+if [[ -f "$DATA_DIR/iwishlist.db" && -e "$APP_DIR/current" ]]; then
+  as_root systemctl start "$SERVICE-backup.service" || echo "!! pre-deploy backup failed"
+fi
+
+as_app ln -sfn "$DEST" "$APP_DIR/current"
+as_root systemctl restart "$SERVICE.service"
 
 for _ in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1:3000/api/health >/dev/null; then
+  if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null; then
     echo ">> Deployed $REV"
     # Keep the 5 newest releases.
-    ls -1dt "$RELEASES"/*/ | tail -n +6 | xargs -r rm -rf
+    ls -1dt "$APP_DIR"/releases/*/ | tail -n +6 | xargs -r rm -rf
     exit 0
   fi
   sleep 1
 done
-echo "!! Health check failed. Logs: journalctl -u iwishlist -n 100" >&2
+echo "!! Health check failed. Logs: journalctl -u $SERVICE -n 100" >&2
 exit 1

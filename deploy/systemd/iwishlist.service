@@ -1,17 +1,19 @@
-# /etc/systemd/system/iwishlist.service  (installed by scripts/setup-lxc.sh)
+# Template: scripts/setup-lxc.sh and scripts/deploy.sh render it to
+# /etc/systemd/system/@SERVICE@.service (placeholders come from their flags).
 [Unit]
-Description=iwishlist.app (Next.js standalone)
+Description=@SERVICE@ (Next.js standalone)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=iwishlist
-Group=iwishlist
-WorkingDirectory=/opt/iwishlist/current
-EnvironmentFile=/etc/iwishlist/env
-Environment=NODE_ENV=production PORT=3000 HOSTNAME=127.0.0.1 DATABASE_URL=file:/var/lib/iwishlist/iwishlist.db
-ExecStart=/usr/bin/node server.js
+User=@APP_USER@
+Group=@APP_USER@
+WorkingDirectory=@APP_DIR@/current
+EnvironmentFile=@ENV_FILE@
+# Defaults; values in the EnvironmentFile override these (systemd rule).
+Environment=NODE_ENV=production PORT=@PORT@ HOSTNAME=127.0.0.1 DATABASE_URL=file:@DATA_DIR@/iwishlist.db
+ExecStart=@NODE@ server.js
 Restart=always
 RestartSec=3
 
@@ -19,8 +21,8 @@ RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ProtectHome=true
-ReadWritePaths=/var/lib/iwishlist /var/backups/iwishlist /opt/iwishlist/releases
+ProtectHome=@PROTECT_HOME@
+ReadWritePaths=@DATA_DIR@ @BACKUP_DIR@ @APP_DIR@/releases
 
 [Install]
 WantedBy=multi-user.target

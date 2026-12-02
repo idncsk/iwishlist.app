@@ -1,5 +1,5 @@
 [Unit]
-Description=Nightly iwishlist database backup
+Description=Nightly @SERVICE@ database backup
 
 [Timer]
 OnCalendar=*-*-* 03:15:00

@@ -1,9 +1,10 @@
+# Template: rendered to /etc/systemd/system/@SERVICE@-backup.service.
 [Unit]
-Description=Back up the iwishlist SQLite database
+Description=Back up the @SERVICE@ SQLite database
 
 [Service]
 Type=oneshot
-User=iwishlist
-WorkingDirectory=/opt/iwishlist/current
-Environment=DATABASE_URL=file:/var/lib/iwishlist/iwishlist.db BACKUP_DIR=/var/backups/iwishlist BACKUP_KEEP=14
-ExecStart=/usr/bin/node scripts/backup.mjs
+User=@APP_USER@
+WorkingDirectory=@APP_DIR@/current
+Environment=DATABASE_URL=file:@DATA_DIR@/iwishlist.db BACKUP_DIR=@BACKUP_DIR@ BACKUP_KEEP=14
+ExecStart=@NODE@ scripts/backup.mjs

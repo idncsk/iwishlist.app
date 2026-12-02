@@ -40,12 +40,21 @@ The app speaks plain HTTP on port 3000; **nginx terminates TLS** for every domai
 **Proxmox LXC (Debian 13):**
 
 ```bash
-REPO_URL=<git url> bash scripts/setup-lxc.sh   # once: Node 24, user, dirs, systemd units
-nano /etc/iwishlist/env                         # SITES, OAuth keys, SMTP
-/opt/iwishlist/src/scripts/deploy.sh            # build, switch release, restart, health check
+git clone <git url> /opt/iwishlist/src && cd /opt/iwishlist/src
+sudo scripts/setup-lxc.sh      # once: Node 24, user, dirs, env file, systemd units
+sudo nano /etc/iwishlist/env   # SITES, OAuth keys, SMTP
+sudo scripts/deploy.sh         # pull, build, switch release, restart, health check
 ```
 
-Database: `/var/lib/iwishlist/iwishlist.db`, nightly backups in `/var/backups/iwishlist` (systemd timer, 14 kept), plus a backup before every deploy.
+Paths, user, port and service name are configurable: `scripts/setup-lxc.sh --help`. Setup saves them to `/etc/<service>/deploy.conf`, so `deploy.sh` needs no flags afterwards (flags and same-named env vars still override). Example with an existing user and a checkout in its home:
+
+```bash
+sudo scripts/setup-lxc.sh --user webapps --app-dir /home/webapps/iwishlist \
+  --data-dir /home/webapps/iwishlist/data --backup-dir /home/webapps/iwishlist/backups
+scripts/deploy.sh              # as webapps (needs sudo for systemctl) or as root
+```
+
+`deploy.sh` builds the checkout it lives in (`--src` to change), fast-forwards it to `origin/main` (`--branch`, or `--no-pull` to build as is), and never discards local changes. Database: `<data-dir>/iwishlist.db` (default `/var/lib/iwishlist`), nightly backups in `<backup-dir>` (systemd timer, 14 kept), plus a backup before every deploy.
 
 **Docker:**
 
