@@ -54,7 +54,7 @@ sudo scripts/setup-lxc.sh --user webapps --app-dir /home/webapps/iwishlist \
 scripts/deploy.sh              # as webapps (needs sudo for systemctl) or as root
 ```
 
-`deploy.sh` builds the checkout it lives in (`--src` to change), fast-forwards it to `origin/main` (`--branch`, or `--no-pull` to build as is), and never discards local changes. Database: `<data-dir>/iwishlist.db` (default `/var/lib/iwishlist`), nightly backups in `<backup-dir>` (systemd timer, 14 kept), plus a backup before every deploy.
+`deploy.sh` builds the checkout it lives in (`--src` to change), fast-forwards it to `origin/main` (`--branch`, or `--no-pull` to build as is), and never discards local changes. Both scripts create missing folders and give the app user ownership of the checkout, data, backups and releases, so running them with `sudo` is safe. The service runs `server.js` from `<app-dir>/current` (`systemctl status iwishlist`, `journalctl -u iwishlist -f`), not from the app user's home. Database: `<data-dir>/iwishlist.db` (default `/var/lib/iwishlist`), nightly backups in `<backup-dir>` (systemd timer, 14 kept), plus a backup before every deploy.
 
 **Docker:**
 

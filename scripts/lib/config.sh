@@ -96,6 +96,31 @@ as_root() {
   if [[ $EUID -eq 0 ]]; then "$@"; else sudo "$@"; fi
 }
 
+# Creates the app's folders and fixes ownership, so running the scripts as
+# root (or via sudo) never leaves root-owned files the service cannot use.
+# Safe to run on every deploy.
+iw_fix_permissions() {
+  local u="$APP_USER" d
+  as_root install -d -o "$u" -g "$u" -m 755 "$APP_DIR" "$APP_DIR/releases"
+  # The service runs with ProtectSystem=strict: these must exist before it starts.
+  as_root install -d -o "$u" -g "$u" -m 750 "$DATA_DIR" "$BACKUP_DIR"
+  # Anything already in them (database, -wal/-shm files, backups, releases).
+  for d in "$DATA_DIR" "$BACKUP_DIR" "$APP_DIR/releases"; do
+    if [[ -n "$(as_root find "$d" ! -user "$u" -print -quit)" ]]; then as_root chown -R "$u:$u" "$d"; fi
+  done
+  if [[ -L "$APP_DIR/current" ]]; then as_root chown -h "$u:$u" "$APP_DIR/current"; fi
+  # The build runs as the app user, so it must own the checkout (node_modules, .next).
+  if [[ -n "$(as_root find "$SRC_DIR" ! -user "$u" -print -quit)" ]]; then
+    echo ">> Giving $u ownership of $SRC_DIR"
+    as_root chown -R "$u:$u" "$SRC_DIR"
+  fi
+  # Secrets: readable by the app's group, writable by root only.
+  if [[ -f "$ENV_FILE" ]]; then
+    as_root chown "root:$u" "$ENV_FILE"
+    as_root chmod 640 "$ENV_FILE"
+  fi
+}
+
 # Renders deploy/systemd/*.service|*.timer templates into /etc/systemd/system.
 iw_install_units() {
   local node protect_home=true

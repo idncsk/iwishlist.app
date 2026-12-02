@@ -27,6 +27,7 @@ done
 
 echo ">> Settings:"; iw_print
 cd "$SRC_DIR"
+iw_fix_permissions
 
 if [[ $PULL -eq 1 ]]; then
   as_app git fetch --quiet origin "$BRANCH"

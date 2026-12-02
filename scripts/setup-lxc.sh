@@ -37,7 +37,6 @@ fi
 if ! id "$APP_USER" >/dev/null 2>&1; then
   useradd --system --home-dir "$APP_DIR" --shell /usr/sbin/nologin "$APP_USER"
 fi
-install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR" "$APP_DIR/releases" "$DATA_DIR" "$BACKUP_DIR"
 # Only create the env file's folder; never re-own an existing one (it may be a checkout).
 [[ -d "$(dirname "$ENV_FILE")" ]] || install -d -m 750 -o root -g "$APP_USER" "$(dirname "$ENV_FILE")"
 
@@ -46,8 +45,6 @@ if [[ ! -d "$SRC_DIR/.git" ]]; then
   install -d -o "$APP_USER" -g "$APP_USER" "$SRC_DIR"
   sudo -u "$APP_USER" -H git clone "$REPO_URL" "$SRC_DIR"
 fi
-# The build runs as the app user, so it must own the checkout.
-chown -R "$APP_USER:$APP_USER" "$SRC_DIR"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   install -m 640 -o root -g "$APP_USER" "$SRC_DIR/.env.example" "$ENV_FILE"
@@ -57,6 +54,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
   echo ">> Created $ENV_FILE. Set SITES, OAuth keys and SMTP in it before the first deploy."
 fi
 
+iw_fix_permissions
 iw_save_config
 iw_install_units
 systemctl enable "$SERVICE.service" "$SERVICE-backup.timer"
