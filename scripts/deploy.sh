@@ -52,7 +52,8 @@ DEST="$APP_DIR/releases/$(date +%Y%m%d-%H%M%S)-$REV"
 as_app mkdir -p "$DEST/scripts"
 as_app cp -a .next/standalone/. "$DEST/"
 as_app cp -a .next/static "$DEST/.next/static"
-as_app cp -a public "$DEST/public"
+# public/ is optional (git does not keep it while it is empty).
+if [[ -d public ]]; then as_app cp -a public "$DEST/public"; fi
 as_app cp scripts/backup.mjs "$DEST/scripts/"
 
 # Keep the units in step with the settings (cheap; reloads systemd only on change).
