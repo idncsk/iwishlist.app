@@ -26,6 +26,19 @@ for arg in "${IW_REST[@]}"; do
 done
 
 echo ">> Settings:"; iw_print
+
+# The database must live outside the releases: a relative DATABASE_URL in the
+# env file (as in .env.example) resolves inside the release the service runs
+# from, so every deploy would start with an empty database.
+DB_URL="$(iw_env_get DATABASE_URL)"
+if [[ -n "$DB_URL" && "${DB_URL#file:}" != /* ]]; then
+  {
+    echo "!! $ENV_FILE has a relative DATABASE_URL ($DB_URL)."
+    echo "   It must be absolute, e.g. DATABASE_URL=file:$DATA_DIR/iwishlist.db"
+    echo "   Data written so far is in $APP_DIR/releases/*/data/. Move it there first."
+  } >&2
+  exit 1
+fi
 cd "$SRC_DIR"
 iw_fix_permissions
 
@@ -86,8 +99,11 @@ as_root systemctl restart "$SERVICE.service"
 for _ in $(seq 1 30); do
   if curl -fs "$HEALTH_URL" >/dev/null 2>&1; then
     echo ">> Deployed $REV"
-    # Keep the 5 newest releases.
-    ls -1dt "$APP_DIR"/releases/*/ | tail -n +6 | xargs -r rm -rf
+    # Keep the 5 newest releases. Never delete one holding data (a database
+    # written there by mistake); say so instead.
+    for old in $(ls -1dt "$APP_DIR"/releases/*/ | tail -n +6); do
+      if [[ -e "$old/data" ]]; then echo "!! Keeping $old: it contains data/"; else rm -rf "$old"; fi
+    done
     exit 0
   fi
   sleep 1

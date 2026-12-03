@@ -54,6 +54,23 @@ if [[ ! -f "$ENV_FILE" ]]; then
   echo ">> Created $ENV_FILE. Set SITES, OAuth keys and SMTP in it before the first deploy."
 fi
 
+# The database must live outside the releases (deploy.sh refuses otherwise).
+# Repair a relative DATABASE_URL, e.g. from an env file copied from .env.example,
+# unless a release already holds data that would be left behind.
+DB_URL="$(iw_env_get DATABASE_URL)"
+if [[ -z "$DB_URL" ]]; then
+  iw_env_default DATABASE_URL "file:$DATA_DIR/iwishlist.db"
+elif [[ "${DB_URL#file:}" != /* ]]; then
+  if compgen -G "$APP_DIR/releases/*/data/*.db" >/dev/null; then
+    echo "!! $ENV_FILE has DATABASE_URL=$DB_URL and releases hold databases:" >&2
+    ls -la "$APP_DIR"/releases/*/data/*.db >&2
+    echo "   Move the one to keep to $DATA_DIR/iwishlist.db, then set DATABASE_URL=file:$DATA_DIR/iwishlist.db." >&2
+    exit 1
+  fi
+  sed -i "s|^DATABASE_URL=.*|DATABASE_URL=file:$DATA_DIR/iwishlist.db|" "$ENV_FILE"
+  echo ">> Set DATABASE_URL=file:$DATA_DIR/iwishlist.db in $ENV_FILE (was $DB_URL)"
+fi
+
 # Where the app listens (older env files may not have these yet).
 iw_env_default HOSTNAME 127.0.0.1
 iw_env_default PORT "$PORT"
