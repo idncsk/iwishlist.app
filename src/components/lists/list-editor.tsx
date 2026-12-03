@@ -2,6 +2,7 @@
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  CheckIcon,
   ChevronDownIcon,
   GlobeIcon,
   KeyRoundIcon,
@@ -11,7 +12,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { createList, updateList } from "@/app/actions/lists";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,19 @@ const emptyItem = (): EditorItem => ({ key: newKey(), title: "", quantity: 1 });
 
 const ACCESS_ICONS: Record<AccessLevel, typeof GlobeIcon> = { public: GlobeIcon, protected: KeyRoundIcon, private: LockIcon };
 
+/** What gets sent to the server. Items without a title are dropped (empty rows are normal while typing). */
+function toPayload(state: EditorState): ListInput {
+  const items = state.items
+    .filter((it) => it.title.trim() !== "")
+    .map(({ key: _k, reserved: _r, ...it }) => it);
+  return { ...state, items };
+}
+
+/** The fields of an item that are saved, normalised so "" and null compare equal. */
+function itemFingerprint(it: EditorItem) {
+  return JSON.stringify([it.title.trim(), it.description || "", it.link || "", it.priority ?? null, it.type ?? null, it.quantity]);
+}
+
 function errorText(t: Dictionary, key: string | undefined) {
   if (!key) return undefined;
   return (t.editor.errors as Record<string, string>)[key] ?? t.common.somethingWentWrong;
@@ -75,12 +89,53 @@ export function ListEditor(props: ListEditorProps) {
   const setItem = (key: string, patch: Partial<EditorItem>) =>
     setState((s) => ({ ...s, items: s.items.map((it) => (it.key === key ? { ...it, ...patch } : it)) }));
 
-  /** Items without a title are dropped (empty trailing rows are normal while typing). */
-  function payload(): ListInput {
-    const items = state.items
-      .filter((it) => it.title.trim() !== "")
-      .map(({ key: _k, reserved: _r, ...it }) => it);
-    return { ...state, items };
+  const payload = () => toPayload(state);
+
+  // Save state: what the server has (edit mode) vs. what is on screen.
+  const [saved] = useState(() =>
+    props.initial
+      ? {
+          list: JSON.stringify(toPayload(props.initial)),
+          items: new Map(props.initial.items.map((it) => [it.id, itemFingerprint(it)])),
+        }
+      : null,
+  );
+  const dirty = useMemo(
+    () =>
+      saved
+        ? JSON.stringify(toPayload(state)) !== saved.list
+        : state.name.trim() !== "" || state.items.some((it) => it.title.trim() !== ""),
+    [saved, state],
+  );
+  /** New or changed wishes that are not on the server yet (edit mode only). */
+  const itemUnsaved = (it: EditorItem) =>
+    !!saved && it.title.trim() !== "" && (!it.id || saved.items.get(it.id) !== itemFingerprint(it));
+
+  // Warn before closing or reloading the tab with unsaved work.
+  const [submitted, setSubmitted] = useState(false);
+  useEffect(() => {
+    if (!dirty || submitted) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, submitted]);
+
+  /** Enter in a wish title moves to the next wish, adding one at the end. */
+  function nextItem(key: string) {
+    const i = state.items.findIndex((it) => it.key === key);
+    const next = state.items[i + 1];
+    if (next) {
+      document.getElementById(`item-${next.key}-title`)?.focus();
+      return;
+    }
+    if (!state.items[i]?.title.trim() || state.items.length >= LIMITS.maxItems) return;
+    addItem();
+  }
+
+  function addItem() {
+    const item = emptyItem();
+    setState((s) => ({ ...s, items: [...s.items, item] }));
+    requestAnimationFrame(() => document.getElementById(`item-${item.key}-title`)?.focus());
   }
 
   function validate(scope: Step | "all"): boolean {
@@ -129,12 +184,13 @@ export function ListEditor(props: ListEditorProps) {
     }
     setPending(true);
     const res = isCreate ? await createList(payload()) : await updateList(props.listId, payload());
-    setPending(false);
     if (!res.ok) {
+      setPending(false);
       setErrors({ [res.field ?? "form"]: res.error });
       toast.error(errorText(t, res.error));
       return;
     }
+    setSubmitted(true);
     if (isCreate) {
       router.push(`/lists/${res.id}?created=1`);
     } else {
@@ -256,7 +312,10 @@ export function ListEditor(props: ListEditorProps) {
             <h2 id="sec-items" className="text-lg font-semibold">
               {t.editor.itemsTitle}
             </h2>
-            <p className="text-sm text-muted-foreground">{t.editor.itemsHint}</p>
+            <p className="text-sm text-muted-foreground">
+              {t.editor.itemsHint} {t.editor.itemEnterHint}
+            </p>
+            {isCreate && <p className="text-sm text-muted-foreground">{t.editor.itemsSaveHint}</p>}
           </div>
           {errors.items && (
             <p role="alert" className="text-sm text-destructive">
@@ -271,7 +330,9 @@ export function ListEditor(props: ListEditorProps) {
                 index={i}
                 count={state.items.length}
                 errors={errors}
+                unsaved={itemUnsaved(it)}
                 onChange={(patch) => setItem(it.key, patch)}
+                onEnter={() => nextItem(it.key)}
                 onMove={(dir) =>
                   setState((s) => {
                     const items = [...s.items];
@@ -297,11 +358,7 @@ export function ListEditor(props: ListEditorProps) {
               type="button"
               variant="outline"
               className="h-11 border-dashed"
-              onClick={() => {
-                const item = emptyItem();
-                setState((s) => ({ ...s, items: [...s.items, item] }));
-                requestAnimationFrame(() => document.getElementById(`item-${item.key}-title`)?.focus());
-              }}
+              onClick={addItem}
             >
               <PlusIcon /> {t.editor.addItem}
             </Button>
@@ -373,7 +430,7 @@ export function ListEditor(props: ListEditorProps) {
         </section>
       )}
 
-      <div className="sticky bottom-0 -mx-4 flex gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         {isCreate && step !== "basics" && (
           <Button
             type="button"
@@ -388,6 +445,21 @@ export function ListEditor(props: ListEditorProps) {
           {pending && <Loader2Icon className="size-4 animate-spin" />}
           {isCreate ? (step === "access" ? t.editor.create : t.editor.next) : t.editor.save}
         </Button>
+        {!isCreate && (
+          <p role="status" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            {dirty ? (
+              <>
+                <span className="size-2 rounded-full bg-amber-500" aria-hidden />
+                {t.editor.unsaved}
+              </>
+            ) : (
+              <>
+                <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                {t.editor.allSaved}
+              </>
+            )}
+          </p>
+        )}
       </div>
     </form>
   );
@@ -398,7 +470,9 @@ function ItemRow({
   index,
   count,
   errors,
+  unsaved,
   onChange,
+  onEnter,
   onMove,
   onRemove,
 }: {
@@ -406,7 +480,9 @@ function ItemRow({
   index: number;
   count: number;
   errors: Record<string, string>;
+  unsaved: boolean;
   onChange: (patch: Partial<EditorItem>) => void;
+  onEnter: () => void;
   onMove: (dir: -1 | 1) => void;
   onRemove: () => void;
 }) {
@@ -419,7 +495,7 @@ function ItemRow({
   const id = (f: string) => `item-${item.key}-${f}`;
 
   return (
-    <li className="rounded-xl border bg-card p-3">
+    <li className={cn("rounded-xl border bg-card p-3", unsaved && "border-l-4 border-l-amber-500")}>
       <div className="flex items-center gap-2">
         <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", visual.tone)} aria-hidden>
           <Icon className="size-4" />
@@ -429,11 +505,22 @@ function ItemRow({
           aria-label={t.editor.itemTitle}
           value={item.title}
           onChange={(e) => onChange({ title: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault(); // not "submit the form": add or go to the next wish
+            onEnter();
+          }}
+          enterKeyHint="next"
           placeholder={t.editor.itemTitlePlaceholder}
           maxLength={LIMITS.itemTitle}
           aria-invalid={!!err("title")}
           className="h-10 flex-1"
         />
+        {unsaved && (
+          <span className="hidden shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 sm:inline dark:bg-amber-950 dark:text-amber-200">
+            {t.editor.itemUnsaved}
+          </span>
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -538,6 +625,9 @@ function ItemRow({
           </div>
 
           <div className="flex items-center justify-end gap-1">
+            <Button type="button" variant="outline" size="sm" className="mr-auto" onClick={() => setOpen(false)}>
+              <CheckIcon /> {t.editor.itemDone}
+            </Button>
             <Button type="button" variant="ghost" size="sm" disabled={index === 0} onClick={() => onMove(-1)}>
               <ArrowUpIcon /> <span className="sr-only sm:not-sr-only">{t.editor.moveUp}</span>
             </Button>
