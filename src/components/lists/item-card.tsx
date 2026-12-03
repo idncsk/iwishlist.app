@@ -14,7 +14,8 @@ export type ItemCardData = {
   quantity: number;
 };
 
-function hostOf(link: string) {
+/** "https://www.martinus.sk/hobit" → "martinus.sk". */
+export function hostOf(link: string) {
   try {
     return new URL(link).hostname.replace(/^www\./, "");
   } catch {
@@ -60,19 +61,20 @@ export function ItemCard({
       >
         <Icon className="size-5" />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      {/* One-line wishes sit level with the icon (and the action button). */}
+      <div className="flex min-h-10 min-w-0 flex-1 flex-col justify-center gap-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <h3 className={cn("font-medium", reserved && "text-muted-foreground line-through decoration-1")}>
             {item.title}
           </h3>
           {item.quantity > 1 && <span className="text-sm text-muted-foreground">× {item.quantity}</span>}
           {item.priority === "must" && !reserved && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">
+            <span className="rounded-sm bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">
               {t.priorities.must}
             </span>
           )}
           {item.priority && item.priority !== "must" && !reserved && (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+            <span className="rounded-sm bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
               {t.priorities[item.priority]}
             </span>
           )}
@@ -95,7 +97,7 @@ export function ItemCard({
         )}
         {status && <div className="text-sm text-muted-foreground">{status}</div>}
       </div>
-      {action && <div className="flex shrink-0 items-start">{action}</div>}
+      {action && <div className="flex h-10 shrink-0 items-center">{action}</div>}
     </li>
   );
 }

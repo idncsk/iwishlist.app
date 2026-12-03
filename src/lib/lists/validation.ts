@@ -65,34 +65,41 @@ export const itemInput = z.object({
   quantity: z.coerce.number().int().min(1).max(LIMITS.maxQuantity).default(1),
 });
 
+const settingsShape = {
+  name: z.string().trim().min(1, "required").max(LIMITS.name),
+  description: optionalText(LIMITS.description),
+  occasion: z.enum(OCCASIONS).nullable().optional().transform((v) => v ?? null),
+  eventDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional()
+    .or(z.literal("").transform(() => null))
+    .transform((v) => v ?? null),
+  accessLevel: z.enum(ACCESS_LEVELS).default("public"),
+  /** New list password; empty/absent keeps the current one when editing. */
+  password: z
+    .string()
+    .max(LIMITS.password)
+    .optional()
+    .transform((v) => (v ? v : null)),
+  spoilerProtection: z.boolean().default(true),
+  autoFulfil: z.boolean().default(false),
+};
+
+const passwordLongEnough = (v: { password: string | null }) => !v.password || v.password.length >= LIMITS.minPassword;
+const passwordIssue = { path: ["password"], message: "passwordShort" };
+
+/** Everything about a list except its wishes. Saving these never touches the wishes. */
+export const listSettingsInput = z.object(settingsShape).refine(passwordLongEnough, passwordIssue);
+
+/** A new list: settings plus its first wishes (the wizard). */
 export const listInput = z
-  .object({
-    name: z.string().trim().min(1, "required").max(LIMITS.name),
-    description: optionalText(LIMITS.description),
-    occasion: z.enum(OCCASIONS).nullable().optional().transform((v) => v ?? null),
-    eventDate: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .nullable()
-      .optional()
-      .or(z.literal("").transform(() => null))
-      .transform((v) => v ?? null),
-    accessLevel: z.enum(ACCESS_LEVELS).default("public"),
-    /** New list password; empty/absent keeps the current one when editing. */
-    password: z
-      .string()
-      .max(LIMITS.password)
-      .optional()
-      .transform((v) => (v ? v : null)),
-    spoilerProtection: z.boolean().default(true),
-    autoFulfil: z.boolean().default(false),
-    items: z.array(itemInput).max(LIMITS.maxItems),
-  })
-  .refine((v) => !v.password || v.password.length >= LIMITS.minPassword, {
-    path: ["password"],
-    message: "passwordShort",
-  });
+  .object({ ...settingsShape, items: z.array(itemInput).max(LIMITS.maxItems) })
+  .refine(passwordLongEnough, passwordIssue);
 
 export type ItemInput = z.input<typeof itemInput>;
+export type ParsedItem = z.output<typeof itemInput>;
 export type ListInput = z.input<typeof listInput>;
+export type ListSettingsInput = z.input<typeof listSettingsInput>;
 export type ParsedList = z.output<typeof listInput>;

@@ -1,10 +1,12 @@
-import { CalendarIcon, PartyPopperIcon } from "lucide-react";
+import { CalendarIcon, PartyPopperIcon, PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemCard } from "@/components/lists/item-card";
 import { OwnerActions } from "@/components/lists/owner-actions";
 import { ShareCard } from "@/components/lists/share-card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { fmt, getDictionary } from "@/i18n";
 import { getOwnedList } from "@/lib/lists/queries";
 import { getLocale } from "@/lib/request-context";
@@ -85,9 +87,18 @@ export default async function OwnerListPage({ params, searchParams }: PageProps<
         <h2 id="items-title" className="sr-only">
           {t.editor.stepItems}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          {fmt(list.spoilerProtection ? t.owner.spoilerOn : t.owner.spoilerOff, { reserved, total })}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="text-sm text-muted-foreground">
+            {items.length === 0
+              ? t.editor.itemsEmpty
+              : fmt(list.spoilerProtection ? t.owner.spoilerOn : t.owner.spoilerOff, { reserved, total })}
+          </p>
+          <Button asChild variant="outline">
+            <Link href={`/lists/${list.id}/edit`}>
+              <PlusIcon /> {t.editor.addItem}
+            </Link>
+          </Button>
+        </div>
         <ul className="flex flex-col gap-2">
           {items.map((it) => {
             const full = !list.spoilerProtection && it.reserved >= it.quantity;

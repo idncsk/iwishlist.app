@@ -1,12 +1,23 @@
 "use server";
 import { hashPassword } from "better-auth/crypto";
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import type { z } from "zod";
 import { db } from "@/db";
 import { LIST_STATUSES, wishlist, wishlistItem, type ListStatus } from "@/db/schema";
 import { newId, newListId, newShareCode } from "@/lib/lists/ids";
+import { deleteItem, insertItem, orderItems, saveItem } from "@/lib/lists/items";
 import { notifyGivers, reservationRecipients } from "@/lib/notify";
-import { listInput, type ListInput } from "@/lib/lists/validation";
+import {
+  LIMITS,
+  itemInput,
+  listInput,
+  listSettingsInput,
+  type ItemInput,
+  type ListInput,
+  type ListSettingsInput,
+  type ParsedItem,
+} from "@/lib/lists/validation";
 import { getSite } from "@/lib/request-context";
 import { getUser } from "@/lib/session";
 
@@ -42,8 +53,8 @@ function uniqueListId(): string {
   throw new Error("Could not allocate a list id");
 }
 
-function parse(input: ListInput) {
-  const parsed = listInput.safeParse(input);
+function parse<S extends z.ZodType>(schema: S, input: unknown) {
+  const parsed = schema.safeParse(input);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     return { error: { ok: false as const, error: issue.message, field: issue.path.join(".") } };
@@ -53,7 +64,7 @@ function parse(input: ListInput) {
 
 export async function createList(input: ListInput): Promise<ActionResult<{ id: string }>> {
   const u = await owner();
-  const { data, error } = parse(input);
+  const { data, error } = parse(listInput, input);
   if (error) return error;
   if (data.accessLevel !== "public" && !data.password) {
     return { ok: false, error: "passwordRequired", field: "password" };
@@ -91,12 +102,21 @@ export async function createList(input: ListInput): Promise<ActionResult<{ id: s
   return { ok: true, id };
 }
 
-export async function updateList(id: string, input: ListInput): Promise<ActionResult<{ id: string }>> {
+/**
+ * Saves the list's settings (name, date, access…). It never touches the
+ * wishes: those are saved one by one (addItem, updateItem, removeItem,
+ * reorderItems), so a stale or partial form can't delete any of them.
+ *
+ * Not called `updateList` on purpose: that action used to replace all wishes
+ * with the ones it was sent. A page loaded before this change must fail
+ * loudly when it saves, not have its wishes silently ignored here.
+ */
+export async function updateListSettings(id: string, input: ListSettingsInput): Promise<ActionResult<{ id: string }>> {
   const u = await owner();
   const existing = ownedListId(id, u.id);
   if (!existing) return { ok: false, error: "notFound" };
 
-  const { data, error } = parse(input);
+  const { data, error } = parse(listSettingsInput, input);
   if (error) return error;
   if (data.accessLevel !== "public" && !data.password && !existing.passwordHash) {
     return { ok: false, error: "passwordRequired", field: "password" };
@@ -105,63 +125,88 @@ export async function updateList(id: string, input: ListInput): Promise<ActionRe
   const passwordHash =
     data.accessLevel === "public" ? null : data.password ? await hashPassword(data.password) : existing.passwordHash;
 
-  // Givers of items that are about to be removed get an email (PRD NOTIF-3).
-  const keepIds = new Set(data.items.map((it) => it.id).filter(Boolean));
-  const removedIds = db
-    .select({ id: wishlistItem.id })
-    .from(wishlistItem)
-    .where(eq(wishlistItem.wishlistId, id))
-    .all()
-    .map((r) => r.id)
-    .filter((x) => !keepIds.has(x));
-  const affected = reservationRecipients(id, removedIds);
+  db.update(wishlist)
+    .set({
+      name: data.name,
+      description: data.description,
+      occasion: data.occasion,
+      eventDate: data.eventDate,
+      accessLevel: data.accessLevel,
+      passwordHash,
+      spoilerProtection: data.spoilerProtection,
+      autoFulfil: data.autoFulfil,
+    })
+    .where(and(eq(wishlist.id, id), eq(wishlist.ownerId, u.id)))
+    .run();
 
-  db.transaction((tx) => {
-    tx.update(wishlist)
-      .set({
-        name: data.name,
-        description: data.description,
-        occasion: data.occasion,
-        eventDate: data.eventDate,
-        accessLevel: data.accessLevel,
-        passwordHash,
-        spoilerProtection: data.spoilerProtection,
-        autoFulfil: data.autoFulfil,
-      })
-      .where(eq(wishlist.id, id))
-      .run();
+  revalidateList(id);
+  return { ok: true, id };
+}
 
-    // Items: keep ids of existing items (their reservations survive), insert
-    // new ones, delete the ones that were removed (reservations cascade).
-    const currentIds = new Set(
-      tx.select({ id: wishlistItem.id }).from(wishlistItem).where(eq(wishlistItem.wishlistId, id)).all().map((r) => r.id),
-    );
-    const keptIds = data.items.map((it) => it.id).filter((x): x is string => !!x && currentIds.has(x));
+/* ------------------------------------------------------------------ */
+/* Wishes: each change is saved on its own                             */
+/* ------------------------------------------------------------------ */
 
-    tx.delete(wishlistItem)
-      .where(
-        keptIds.length
-          ? and(eq(wishlistItem.wishlistId, id), notInArray(wishlistItem.id, keptIds))
-          : eq(wishlistItem.wishlistId, id),
-      )
-      .run();
+export type SavedItem = ParsedItem & { id: string };
 
-    data.items.forEach(({ id: itemId, ...it }, position) => {
-      if (itemId && currentIds.has(itemId)) {
-        tx.update(wishlistItem)
-          .set({ ...it, position })
-          .where(and(eq(wishlistItem.id, itemId), eq(wishlistItem.wishlistId, id)))
-          .run();
-      } else {
-        tx.insert(wishlistItem).values({ ...it, id: newId(), wishlistId: id, position }).run();
-      }
-    });
-  });
-
-  notifyGivers("removed", affected);
+function revalidateList(id: string) {
   revalidatePath("/dashboard");
   revalidatePath(`/lists/${id}`);
-  return { ok: true, id };
+  revalidatePath(`/lists/${id}/edit`);
+}
+
+/** Adds a wish at the top of the list. */
+export async function addItem(listId: string, input: ItemInput): Promise<ActionResult<{ item: SavedItem }>> {
+  const u = await owner();
+  if (!ownedListId(listId, u.id)) return { ok: false, error: "notFound" };
+  const { data, error } = parse(itemInput, input);
+  if (error) return error;
+  const { id: _ignored, ...item } = data;
+
+  const created = insertItem(listId, item);
+  if (!created) return { ok: false, error: "tooManyItems" };
+  revalidateList(listId);
+  return { ok: true, item: { ...item, id: created.id } };
+}
+
+/** Changes one wish. Its reservations stay. */
+export async function updateItem(
+  listId: string,
+  itemId: string,
+  input: ItemInput,
+): Promise<ActionResult<{ item: SavedItem }>> {
+  const u = await owner();
+  if (!ownedListId(listId, u.id)) return { ok: false, error: "notFound" };
+  const { data, error } = parse(itemInput, input);
+  if (error) return error;
+  const { id: _ignored, ...item } = data;
+
+  if (!saveItem(listId, itemId, item)) return { ok: false, error: "itemGone" };
+  revalidateList(listId);
+  return { ok: true, item: { ...item, id: itemId } };
+}
+
+/** Removes one wish. Givers who reserved it get an email (PRD NOTIF-3). */
+export async function removeItem(listId: string, itemId: string): Promise<ActionResult> {
+  const u = await owner();
+  if (!ownedListId(listId, u.id)) return { ok: false, error: "notFound" };
+  const affected = reservationRecipients(listId, [itemId]); // before the delete
+  // Already gone (removed in another tab) is the result the owner asked for.
+  if (deleteItem(listId, itemId)) notifyGivers("removed", affected);
+  revalidateList(listId);
+  return { ok: true };
+}
+
+/** Saves the order of the wishes: `itemIds` from first to last. */
+export async function reorderItems(listId: string, itemIds: string[]): Promise<ActionResult> {
+  const u = await owner();
+  if (!ownedListId(listId, u.id)) return { ok: false, error: "notFound" };
+  if (!Array.isArray(itemIds) || itemIds.length > LIMITS.maxItems || itemIds.some((x) => typeof x !== "string")) {
+    return { ok: false, error: "invalid" };
+  }
+  orderItems(listId, itemIds);
+  revalidateList(listId);
+  return { ok: true };
 }
 
 export async function setListStatus(id: string, status: ListStatus): Promise<ActionResult> {
