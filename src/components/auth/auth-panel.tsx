@@ -175,7 +175,7 @@ export function AuthPanel({
               )}
               {fmt(t.auth.continueWith, { provider: PROVIDER_LABEL[p] })}
               {last === p && (
-                <span className="absolute -top-2 right-3 rounded-full bg-background px-2 py-0.5 text-[11px] font-medium text-foreground shadow-sm ring-1 ring-border">
+                <span className="absolute -top-2 right-3 rounded-sm bg-background px-2 py-0.5 text-[11px] font-medium text-foreground shadow-sm ring-1 ring-border">
                   {t.auth.lastUsed}
                 </span>
               )}

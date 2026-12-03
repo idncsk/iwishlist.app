@@ -118,7 +118,7 @@ function Collapsible({ title, count, children }: { title: string; count: number;
       <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted-foreground select-none hover:text-foreground">
         <span className="transition group-open:rotate-90">›</span>
         {title}
-        <span className="rounded-full bg-muted px-2 text-xs">{count}</span>
+        <span className="rounded-sm bg-muted px-2 text-xs">{count}</span>
       </summary>
       <div className="mt-3">{children}</div>
     </details>

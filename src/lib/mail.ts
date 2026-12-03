@@ -49,10 +49,10 @@ export function simpleHtml(opts: { heading: string; body: string; cta: string; u
   const esc = (s: string) =>
     s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f6f4;font-family:system-ui,sans-serif;color:#1a1a1a">
-<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:28px">
+<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:4px;padding:28px">
 <h1 style="font-size:20px;margin:0 0 12px">${esc(opts.heading)}</h1>
 <p style="line-height:1.5;margin:0 0 20px">${esc(opts.body)}</p>
-<a href="${esc(opts.url)}" style="display:inline-block;background:#1a1a1a;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px">${esc(opts.cta)}</a>
+<a href="${esc(opts.url)}" style="display:inline-block;background:#1a1a1a;color:#fff;text-decoration:none;padding:12px 18px;border-radius:4px">${esc(opts.cta)}</a>
 <p style="font-size:12px;color:#777;margin:24px 0 0;line-height:1.4">${esc(opts.footer)}</p>
 </div></body></html>`;
 }
