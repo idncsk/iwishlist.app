@@ -675,10 +675,7 @@ function ItemRow({
             </Field>
           </div>
 
-          <div className="flex items-center justify-end gap-1">
-            <Button type="button" variant="outline" size="sm" className="mr-auto" onClick={() => setOpen(false)}>
-              <CheckIcon /> {t.editor.itemDone}
-            </Button>
+          <div className="flex items-center gap-1">
             <Button type="button" variant="ghost" size="sm" disabled={index === 0} onClick={() => onMove(-1)}>
               <ArrowUpIcon /> <span className="sr-only sm:not-sr-only">{t.editor.moveUp}</span>
             </Button>
@@ -687,6 +684,10 @@ function ItemRow({
             </Button>
             <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={onRemove}>
               <Trash2Icon /> {t.editor.remove}
+            </Button>
+            {/* Confirming action last, on the right. */}
+            <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => setOpen(false)}>
+              <CheckIcon /> {t.editor.itemDone}
             </Button>
           </div>
         </div>
