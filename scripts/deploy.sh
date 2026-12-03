@@ -31,6 +31,12 @@ iw_fix_permissions
 
 if [[ $PULL -eq 1 ]]; then
   as_app git fetch --quiet origin "$BRANCH"
+  # package-lock.json is generated; a stray `npm install` on the server must not
+  # block (webhook) deploys. Any other local change still stops the merge below.
+  if ! as_app git diff --quiet -- package-lock.json; then
+    echo ">> Discarding local changes to package-lock.json"
+    as_app git checkout --quiet -- package-lock.json
+  fi
   as_app git checkout --quiet "$BRANCH"
   # Fast-forward only: never throws away local commits or edits in the checkout.
   as_app git merge --quiet --ff-only "origin/$BRANCH"
