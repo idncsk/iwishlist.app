@@ -4,7 +4,7 @@ import { and, eq, notInArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { LIST_STATUSES, wishlist, wishlistItem, type ListStatus } from "@/db/schema";
-import { newId, newShareCode } from "@/lib/lists/ids";
+import { newId, newListId, newShareCode } from "@/lib/lists/ids";
 import { notifyGivers, reservationRecipients } from "@/lib/notify";
 import { listInput, type ListInput } from "@/lib/lists/validation";
 import { getSite } from "@/lib/request-context";
@@ -34,6 +34,14 @@ function uniqueShareCode(): string {
   throw new Error("Could not allocate a share code");
 }
 
+function uniqueListId(): string {
+  for (let i = 0; i < 5; i++) {
+    const id = newListId();
+    if (!db.select({ id: wishlist.id }).from(wishlist).where(eq(wishlist.id, id)).get()) return id;
+  }
+  throw new Error("Could not allocate a list id");
+}
+
 function parse(input: ListInput) {
   const parsed = listInput.safeParse(input);
   if (!parsed.success) {
@@ -52,7 +60,7 @@ export async function createList(input: ListInput): Promise<ActionResult<{ id: s
   }
 
   const site = await getSite();
-  const id = newId();
+  const id = uniqueListId();
   const passwordHash = data.password ? await hashPassword(data.password) : null;
 
   db.transaction((tx) => {
@@ -193,13 +201,13 @@ export async function duplicateList(id: string): Promise<ActionResult<{ id: stri
     .get();
   if (!src) return { ok: false, error: "notFound" };
   const items = db.select().from(wishlistItem).where(eq(wishlistItem.wishlistId, id)).all();
-  const newListId = newId();
+  const copyId = uniqueListId();
 
   db.transaction((tx) => {
     tx.insert(wishlist)
       .values({
         ...src,
-        id: newListId,
+        id: copyId,
         shareCode: uniqueShareCode(),
         status: "active",
         eventDate: null,
@@ -209,13 +217,13 @@ export async function duplicateList(id: string): Promise<ActionResult<{ id: stri
       .run();
     if (items.length) {
       tx.insert(wishlistItem)
-        .values(items.map((it) => ({ ...it, id: newId(), wishlistId: newListId, createdAt: new Date(), updatedAt: new Date() })))
+        .values(items.map((it) => ({ ...it, id: newId(), wishlistId: copyId, createdAt: new Date(), updatedAt: new Date() })))
         .run();
     }
   });
 
   revalidatePath("/dashboard");
-  return { ok: true, id: newListId };
+  return { ok: true, id: copyId };
 }
 
 /** Rotates the share code so the old link stops working (PRD SHARE-10). */

@@ -125,15 +125,9 @@ export function ListEditor(props: ListEditorProps) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, submitted]);
 
-  /** Enter in a wish title moves to the next wish, adding one at the end. */
+  /** Enter in a filled-in wish title starts the next wish (at the top, like the button). */
   function nextItem(key: string) {
-    const i = state.items.findIndex((it) => it.key === key);
-    const next = state.items[i + 1];
-    if (next) {
-      document.getElementById(`item-${next.key}-title`)?.focus();
-      return;
-    }
-    if (!state.items[i]?.title.trim() || state.items.length >= LIMITS.maxItems) return;
+    if (!state.items.find((it) => it.key === key)?.title.trim()) return;
     addItem();
   }
 
@@ -152,9 +146,15 @@ export function ListEditor(props: ListEditorProps) {
     });
   }
 
+  /** New wishes go to the top, right under the "Add a wish" button: no scrolling. */
   function addItem() {
-    const item = emptyItem();
-    setState((s) => ({ ...s, items: [...s.items, item] }));
+    const top = state.items[0];
+    // Reuse an empty wish already waiting at the top instead of stacking blanks.
+    const item = top && !top.title.trim() ? top : emptyItem();
+    if (item !== top) {
+      if (state.items.length >= LIMITS.maxItems) return;
+      setState((s) => ({ ...s, items: [item, ...s.items] }));
+    }
     requestAnimationFrame(() => document.getElementById(`item-${item.key}-title`)?.focus());
   }
 
@@ -337,6 +337,16 @@ export function ListEditor(props: ListEditorProps) {
             </p>
             {isCreate && <p className="text-sm text-muted-foreground">{t.editor.itemsSaveHint}</p>}
           </div>
+          {state.items.length < LIMITS.maxItems && (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 border-dashed"
+              onClick={addItem}
+            >
+              <PlusIcon /> {t.editor.addItem}
+            </Button>
+          )}
           {errors.items && (
             <p role="alert" className="text-sm text-destructive">
               {errorText(t, errors.items)}
@@ -382,16 +392,6 @@ export function ListEditor(props: ListEditorProps) {
             <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
               {t.editor.itemsSoftLimit}
             </p>
-          )}
-          {state.items.length < LIMITS.maxItems && (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 border-dashed"
-              onClick={addItem}
-            >
-              <PlusIcon /> {t.editor.addItem}
-            </Button>
           )}
         </section>
       )}

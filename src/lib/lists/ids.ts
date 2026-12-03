@@ -12,6 +12,17 @@ export function newShareCode(): string {
   return s;
 }
 
+/**
+ * Id of a new list: short, so the owner's page has a readable URL
+ * (/lists/k7m2xq9pde). 31^10 ≈ 8·10^14. Older lists keep their UUIDs.
+ * Separate from the share code, which the owner can rotate.
+ */
+export function newListId(): string {
+  let s = "";
+  for (let i = 0; i < 10; i++) s += SHARE_ALPHABET[randomInt(SHARE_ALPHABET.length)];
+  return s;
+}
+
 export function newId(): string {
   return randomUUID();
 }
