@@ -19,7 +19,7 @@ export function DemoList() {
   const [note, setNote] = useState(false);
 
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border bg-card p-4 shadow-sm sm:p-6">
+    <div className="flex flex-col gap-4 rounded-3xl border bg-background/70 p-4 shadow-sm backdrop-blur-md sm:p-6">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{fmt(t.list.byOwner, { name: d.demoOwner })}</p>
         <h3 className="text-2xl font-semibold tracking-tight">{d.demoName}</h3>
