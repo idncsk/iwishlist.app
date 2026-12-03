@@ -54,6 +54,10 @@ if [[ ! -f "$ENV_FILE" ]]; then
   echo ">> Created $ENV_FILE. Set SITES, OAuth keys and SMTP in it before the first deploy."
 fi
 
+# Where the app listens (older env files may not have these yet).
+iw_env_default HOSTNAME 127.0.0.1
+iw_env_default PORT "$PORT"
+
 iw_fix_permissions
 iw_save_config
 iw_install_units

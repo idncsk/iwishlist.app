@@ -15,6 +15,8 @@ EnvironmentFile=@ENV_FILE@
 Environment=NODE_ENV=production PORT=@PORT@ HOSTNAME=127.0.0.1 DATABASE_URL=file:@DATA_DIR@/iwishlist.db
 ExecStart=@NODE@ server.js
 Restart=always
+# Node exits with 143 on SIGTERM; that is a clean stop, not a failure.
+SuccessExitStatus=143
 RestartSec=3
 
 # Hardening

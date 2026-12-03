@@ -15,6 +15,9 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: file:/data/iwishlist.db
+      # The container must listen on all its interfaces; publish below instead.
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
       TZ: ${TZ:-Europe/Bratislava}
     volumes:
       - data:/data

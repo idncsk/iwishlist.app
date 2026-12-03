@@ -17,7 +17,8 @@ Options (each also settable as an environment variable of the same name):
   --data-dir DIR     DATA_DIR    SQLite database                           [/var/lib/iwishlist]
   --backup-dir DIR   BACKUP_DIR  database backups                          [/var/backups/iwishlist]
   --env-file FILE    ENV_FILE    app configuration (SITES, secrets)        [/etc/iwishlist/env]
-  --port N           PORT        port the app listens on (127.0.0.1)       [3000]
+  --port N           PORT        port for a new env file; afterwards PORT
+                                 and HOSTNAME in the env file decide       [3000]
   --service NAME     SERVICE     systemd unit name; also the default for
                                  the user and the /opt, /var, /etc paths   [iwishlist]
   --branch NAME      BRANCH      git branch to deploy                      [main]
@@ -119,6 +120,27 @@ iw_fix_permissions() {
     as_root chown "root:$u" "$ENV_FILE"
     as_root chmod 640 "$ENV_FILE"
   fi
+}
+
+# Prints KEY's value from the env file (last one wins, quotes removed).
+iw_env_get() {
+  [[ -f "$ENV_FILE" ]] || return 0
+  as_root sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | sed -e "s/^[\"']//" -e "s/[\"']\$//"
+}
+
+# Sets KEY=VALUE in the env file unless KEY is already set there. A commented
+# "#KEY=..." line (as in .env.example) is replaced in place.
+iw_env_default() {
+  [[ -f "$ENV_FILE" ]] || return 0
+  as_root grep -qE "^$1=" "$ENV_FILE" && return 0
+  if as_root grep -qE "^# *$1=" "$ENV_FILE"; then
+    as_root sed -i -E "0,/^# *$1=.*/s||$1=$2|" "$ENV_FILE"
+  else
+    # Start on a new line if the file does not end with one.
+    [[ -z "$(as_root tail -c 1 "$ENV_FILE")" ]] || echo | as_root tee -a "$ENV_FILE" >/dev/null
+    echo "$1=$2" | as_root tee -a "$ENV_FILE" >/dev/null
+  fi
+  echo ">> Set $1=$2 in $ENV_FILE"
 }
 
 # Renders deploy/systemd/*.service|*.timer templates into /etc/systemd/system.

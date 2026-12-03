@@ -42,7 +42,7 @@ The app speaks plain HTTP on port 3000; **nginx terminates TLS** for every domai
 ```bash
 git clone <git url> /opt/iwishlist/src && cd /opt/iwishlist/src
 sudo scripts/setup-lxc.sh      # once: Node 24, user, dirs, env file, systemd units
-sudo nano /etc/iwishlist/env   # SITES, OAuth keys, SMTP
+sudo nano /etc/iwishlist/env   # SITES, OAuth keys, SMTP; HOSTNAME/PORT = listen address
 sudo scripts/deploy.sh         # pull, build, switch release, restart, health check
 ```
 

@@ -65,11 +65,20 @@ if [[ -f "$DATA_DIR/iwishlist.db" && -e "$APP_DIR/current" ]]; then
   as_root systemctl start "$SERVICE-backup.service" || echo "!! pre-deploy backup failed"
 fi
 
+# Health check where the app actually listens (the env file decides).
+LISTEN_PORT="$(iw_env_get PORT)"; LISTEN_PORT="${LISTEN_PORT:-$PORT}"
+LISTEN_HOST="$(iw_env_get HOSTNAME)"
+case "$LISTEN_HOST" in
+  "" | 0.0.0.0 | "::" | "[::]") LISTEN_HOST=127.0.0.1 ;;
+  *:*) LISTEN_HOST="[${LISTEN_HOST#[}"; LISTEN_HOST="${LISTEN_HOST%]}]" ;;
+esac
+HEALTH_URL="http://$LISTEN_HOST:$LISTEN_PORT/api/health"
+
 as_app ln -sfn "$DEST" "$APP_DIR/current"
 as_root systemctl restart "$SERVICE.service"
 
 for _ in $(seq 1 30); do
-  if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null; then
+  if curl -fs "$HEALTH_URL" >/dev/null 2>&1; then
     echo ">> Deployed $REV"
     # Keep the 5 newest releases.
     ls -1dt "$APP_DIR"/releases/*/ | tail -n +6 | xargs -r rm -rf
@@ -77,5 +86,5 @@ for _ in $(seq 1 30); do
   fi
   sleep 1
 done
-echo "!! Health check failed. Logs: journalctl -u $SERVICE -n 100" >&2
+echo "!! Health check failed ($HEALTH_URL). Logs: journalctl -u $SERVICE -n 100" >&2
 exit 1
