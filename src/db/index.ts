@@ -14,6 +14,12 @@ function resolveDbPath(): string {
 }
 
 function open(): DB {
+  // `next build` imports server modules but never needs data. Without this it
+  // creates an empty ./data/iwishlist.db in the checkout (the build does not
+  // load the server's env file).
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return drizzle(new Database(":memory:"), { schema });
+  }
   const file = resolveDbPath();
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const sqlite = new Database(file);
