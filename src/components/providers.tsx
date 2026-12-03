@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { ThemeProvider } from "@/components/theme";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -20,6 +21,13 @@ export function Providers({
   siteTheme: SiteTheme;
   children: React.ReactNode;
 }) {
+  // Facebook appends "#_=_" to the URL it redirects back to after sign-in.
+  useEffect(() => {
+    if (window.location.hash === "#_=_") {
+      history.replaceState(history.state, "", window.location.pathname + window.location.search);
+    }
+  }, []);
+
   return (
     <ThemeProvider siteTheme={siteTheme}>
       <I18nProvider value={{ t, locale, siteName }}>
