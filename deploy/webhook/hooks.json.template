@@ -1,0 +1,26 @@
+[
+  {
+    "id": "@SERVICE@-deploy",
+    "execute-command": "@SRC_DIR@/scripts/webhook-deploy.sh",
+    "command-working-directory": "@SRC_DIR@",
+    "pass-arguments-to-command": [
+      { "source": "string", "name": "@SERVICE@" },
+      { "source": "payload", "name": "after" }
+    ],
+    "include-command-output-in-response": true,
+    "trigger-rule-mismatch-http-response-code": 202,
+    "trigger-rule": {
+      "and": [
+        {
+          "match": {
+            "type": "payload-hmac-sha256",
+            "secret": "@SECRET@",
+            "parameter": { "source": "header", "name": "X-Hub-Signature-256" }
+          }
+        },
+        { "match": { "type": "value", "value": "push", "parameter": { "source": "header", "name": "X-GitHub-Event" } } },
+        { "match": { "type": "value", "value": "refs/heads/@BRANCH@", "parameter": { "source": "payload", "name": "ref" } } }
+      ]
+    }
+  }
+]

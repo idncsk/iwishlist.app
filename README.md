@@ -56,6 +56,14 @@ scripts/deploy.sh              # as webapps (needs sudo for systemctl) or as roo
 
 `deploy.sh` builds the checkout it lives in (`--src` to change), fast-forwards it to `origin/main` (`--branch`, or `--no-pull` to build as is), and never discards local changes. Both scripts create missing folders and give the app user ownership of the checkout, data, backups and releases, so running them with `sudo` is safe. The service runs `server.js` from `<app-dir>/current` (`systemctl status iwishlist`, `journalctl -u iwishlist -f`), not from the app user's home. Database: `<data-dir>/iwishlist.db` (default `/var/lib/iwishlist`), nightly backups in `<backup-dir>` (systemd timer, 14 kept), plus a backup before every deploy.
 
+**Auto-deploy on push** (after the setup above):
+
+```bash
+sudo scripts/setup-webhook.sh   # installs `webhook`, prints the GitHub settings and the nginx location
+```
+
+Every push to the deploy branch (`--branch`, default `main`, so also merged pull requests) runs `deploy.sh` in the background. Deploys never overlap; pushes during a deploy are folded into one follow-up. Logs: `journalctl -t iwishlist-deploy -f`. The checkout must be able to `git fetch` without a password (public repo or a deploy key for the app user). While the app restarts, nginx serves a stand-by page that reloads itself (the `@standby` location in the nginx template).
+
 **Docker:**
 
 ```bash
