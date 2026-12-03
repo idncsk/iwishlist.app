@@ -148,6 +148,7 @@ const sk: Dictionary = {
     itemQuantity: "Koľko kusov?",
     itemQuantityHint: "Viacerí priatelia si môžu rezervovať po jednom.",
     none: "Nenastavené",
+    dragHandle: "Potiahni a zmeň poradie",
     itemUnsaved: "Neuložené",
     itemDone: "Hotovo",
     itemEnterHint: "Enterom pridáš ďalšie želanie.",

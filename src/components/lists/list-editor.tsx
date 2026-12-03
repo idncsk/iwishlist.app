@@ -1,10 +1,15 @@
 "use client";
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
   CheckIcon,
   ChevronDownIcon,
   GlobeIcon,
+  GripVerticalIcon,
   KeyRoundIcon,
   Loader2Icon,
   LockIcon,
@@ -12,7 +17,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { createList, updateList } from "@/app/actions/lists";
 import { Button } from "@/components/ui/button";
@@ -130,6 +135,21 @@ export function ListEditor(props: ListEditorProps) {
     }
     if (!state.items[i]?.title.trim() || state.items.length >= LIMITS.maxItems) return;
     addItem();
+  }
+
+  // Drag and drop: by the grip handle (mouse, touch) or keyboard (Space, arrows).
+  const dndId = useId(); // stable ids for server and client render (no hydration mismatch)
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    setState((s) => {
+      const from = s.items.findIndex((it) => it.key === active.id);
+      const to = s.items.findIndex((it) => it.key === over.id);
+      return { ...s, items: arrayMove(s.items, from, to) };
+    });
   }
 
   function addItem() {
@@ -322,32 +342,42 @@ export function ListEditor(props: ListEditorProps) {
               {errorText(t, errors.items)}
             </p>
           )}
-          <ol className="flex flex-col gap-3">
-            {state.items.map((it, i) => (
-              <ItemRow
-                key={it.key}
-                item={it}
-                index={i}
-                count={state.items.length}
-                errors={errors}
-                unsaved={itemUnsaved(it)}
-                onChange={(patch) => setItem(it.key, patch)}
-                onEnter={() => nextItem(it.key)}
-                onMove={(dir) =>
-                  setState((s) => {
-                    const items = [...s.items];
-                    const j = i + dir;
-                    [items[i], items[j]] = [items[j], items[i]];
-                    return { ...s, items };
-                  })
-                }
-                onRemove={() => {
-                  if (it.reserved && !window.confirm(t.editor.removeReservedWarning)) return;
-                  setState((s) => ({ ...s, items: s.items.filter((x) => x.key !== it.key) }));
-                }}
-              />
-            ))}
-          </ol>
+          <DndContext
+            id={dndId}
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+            onDragEnd={onDragEnd}
+          >
+            <SortableContext items={state.items.map((it) => it.key)} strategy={verticalListSortingStrategy}>
+              <ol className="flex flex-col gap-3">
+                {state.items.map((it, i) => (
+                  <ItemRow
+                    key={it.key}
+                    item={it}
+                    index={i}
+                    count={state.items.length}
+                    errors={errors}
+                    unsaved={itemUnsaved(it)}
+                    onChange={(patch) => setItem(it.key, patch)}
+                    onEnter={() => nextItem(it.key)}
+                    onMove={(dir) =>
+                      setState((s) => {
+                        const items = [...s.items];
+                        const j = i + dir;
+                        [items[i], items[j]] = [items[j], items[i]];
+                        return { ...s, items };
+                      })
+                    }
+                    onRemove={() => {
+                      if (it.reserved && !window.confirm(t.editor.removeReservedWarning)) return;
+                      setState((s) => ({ ...s, items: s.items.filter((x) => x.key !== it.key) }));
+                    }}
+                  />
+                ))}
+              </ol>
+            </SortableContext>
+          </DndContext>
           {filledCount > LIMITS.softItems && (
             <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
               {t.editor.itemsSoftLimit}
@@ -493,10 +523,31 @@ function ItemRow({
   const Icon = visual.icon;
   const err = (f: string) => errors[`item.${item.key}.${f}`];
   const id = (f: string) => `item-${item.key}-${f}`;
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.key,
+  });
 
   return (
-    <li className={cn("rounded-xl border bg-card p-3", unsaved && "border-l-4 border-l-amber-500")}>
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "rounded-xl border bg-card p-3",
+        unsaved && "border-l-4 border-l-amber-500",
+        isDragging && "relative z-10 shadow-lg ring-2 ring-primary/40",
+      )}
+    >
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          {...attributes}
+          {...listeners}
+          aria-label={t.editor.dragHandle}
+          className="-ml-1 flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted active:cursor-grabbing"
+        >
+          <GripVerticalIcon className="size-4" aria-hidden />
+        </button>
         <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", visual.tone)} aria-hidden>
           <Icon className="size-4" />
         </span>

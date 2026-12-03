@@ -146,6 +146,7 @@ const en = {
     itemQuantity: "How many?",
     itemQuantityHint: "Several friends can each reserve one.",
     none: "Not set",
+    dragHandle: "Drag to reorder",
     itemUnsaved: "Not saved",
     itemDone: "Done",
     itemEnterHint: "Press Enter to add the next wish.",

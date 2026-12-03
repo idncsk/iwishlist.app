@@ -155,6 +155,7 @@ const de: Dictionary = {
     itemQuantity: "Wie viele?",
     itemQuantityHint: "Mehrere Freunde können je eins reservieren.",
     none: "Nicht festgelegt",
+    dragHandle: "Ziehen zum Sortieren",
     itemUnsaved: "Nicht gespeichert",
     itemDone: "Fertig",
     itemEnterHint: "Mit Enter fügst du den nächsten Wunsch hinzu.",
