@@ -1,12 +1,12 @@
-import { CalendarIcon, PartyPopperIcon, PlusIcon } from "lucide-react";
+import { CalendarIcon, PartyPopperIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemCard } from "@/components/lists/item-card";
 import { OwnerActions } from "@/components/lists/owner-actions";
 import { ShareCard } from "@/components/lists/share-card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { OwnerWishDialog } from "@/components/lists/wish-editor";
+import { LIMITS } from "@/lib/lists/validation";
 import { fmt, getDictionary } from "@/i18n";
 import { getOwnedList } from "@/lib/lists/queries";
 import { getLocale } from "@/lib/request-context";
@@ -66,38 +66,35 @@ export default async function OwnerListPage({ params, searchParams }: PageProps<
           </p>
           {list.description && <p className="mt-1 text-sm whitespace-pre-line">{list.description}</p>}
         </div>
-        <OwnerActions id={list.id} status={list.status} publicPath={publicPath} />
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+          {list.status === "active" && (
+            <ShareCard
+              listId={list.id}
+              url={shareUrl}
+              listName={list.name}
+              occasionLabel={list.occasion ? t.occasions[list.occasion] : null}
+              needsPassword={list.accessLevel !== "public"}
+            />
+          )}
+          <OwnerActions id={list.id} status={list.status} publicPath={publicPath} />
+        </div>
       </div>
 
       {list.status !== "active" && (
         <p className="rounded-xl bg-muted p-4 text-sm">{t.owner.statusBanner[list.status]}</p>
       )}
 
-      {list.status === "active" && (
-        <ShareCard
-          listId={list.id}
-          url={shareUrl}
-          listName={list.name}
-          occasionLabel={list.occasion ? t.occasions[list.occasion] : null}
-          needsPassword={list.accessLevel !== "public"}
-        />
-      )}
-
       <section className="flex flex-col gap-3" aria-labelledby="items-title">
-        <h2 id="items-title" className="sr-only">
-          {t.editor.stepItems}
-        </h2>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="text-sm text-muted-foreground">
-            {items.length === 0
-              ? t.editor.itemsEmpty
-              : fmt(list.spoilerProtection ? t.owner.spoilerOn : t.owner.spoilerOff, { reserved, total })}
-          </p>
-          <Button asChild variant="outline">
-            <Link href={`/lists/${list.id}/edit`}>
-              <PlusIcon /> {t.editor.addItem}
-            </Link>
-          </Button>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 id="items-title" className="text-lg font-semibold">{t.editor.stepItems}</h2>
+            <p className="text-sm text-muted-foreground">
+              {items.length === 0
+                ? t.editor.itemsEmpty
+                : fmt(list.spoilerProtection ? t.owner.spoilerOn : t.owner.spoilerOff, { reserved, total })}
+            </p>
+          </div>
+          {items.length < LIMITS.maxItems && <OwnerWishDialog listId={list.id} />}
         </div>
         <ul className="flex flex-col gap-2">
           {items.map((it) => {
@@ -109,8 +106,11 @@ export default async function OwnerListPage({ params, searchParams }: PageProps<
                 item={it}
                 t={t}
                 reserved={full}
-                status={partial ? `${t.owner.reservedBadge}: ${it.reserved}/${it.quantity}` : undefined}
-                action={full ? <Badge variant="secondary">{t.owner.reservedBadge}</Badge> : undefined}
+                status={full ? t.owner.reservedBadge : partial ? `${t.owner.reservedBadge}: ${it.reserved}/${it.quantity}` : undefined}
+                action={<OwnerWishDialog listId={list.id} wish={{
+                  id: it.id, key: it.id, title: it.title, type: it.type, link: it.link,
+                  quantity: it.quantity, description: it.description, priority: it.priority,
+                }} />}
               />
             );
           })}

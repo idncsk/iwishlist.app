@@ -25,7 +25,7 @@ export type ListEditorProps =
   | { mode: "create" }
   | { mode: "edit"; listId: string; hasPassword: boolean; initial: Settings; items: Wish[] };
 
-const STEPS = ["basics", "items", "access"] as const;
+const STEPS = ["basics", "items"] as const;
 type Step = (typeof STEPS)[number];
 
 const ACCESS_ICONS: Record<AccessLevel, typeof GlobeIcon> = { public: GlobeIcon, protected: KeyRoundIcon, private: LockIcon };
@@ -52,10 +52,10 @@ function errorText(t: Dictionary, key: string | undefined) {
 }
 
 /**
- * Create: a three-step wizard (basics, wishes, access); the list and its
+ * Create: two steps (settings, then wishes); the list and its
  * wishes are saved together at the end.
  * Edit: wishes are saved one by one as they change (see WishEditor); the
- * settings below them have their own Save button, which never touches wishes.
+ * settings have their own Save button, which never touches wishes.
  */
 export function ListEditor(props: ListEditorProps) {
   const { t } = useI18n();
@@ -67,6 +67,7 @@ export function ListEditor(props: ListEditorProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const accessDetails = useRef<HTMLDetailsElement>(null);
   const wishes = useRef<WishEditorHandle>(null);
 
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setState((s) => ({ ...s, [k]: v }));
@@ -117,10 +118,10 @@ export function ListEditor(props: ListEditorProps) {
 
     const inScope = (k: string) =>
       scope === "all" ||
-      (scope === "basics" && ["name", "description", "occasion", "eventDate"].includes(k)) ||
-      (scope === "items" && k === "items") ||
-      (scope === "access" && ["password", "accessLevel"].includes(k));
+      (scope === "basics" && k !== "items") ||
+      (scope === "items" && k === "items");
     const scoped = Object.fromEntries(Object.entries(next).filter(([k]) => inScope(k)));
+    if (scoped.password && accessDetails.current) accessDetails.current.open = true;
     setErrors(scoped);
     if (Object.keys(scoped).length) {
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
@@ -134,7 +135,7 @@ export function ListEditor(props: ListEditorProps) {
     if (Object.keys(found).length) {
       // Jump to the first step with an error in wizard mode.
       if (isCreate) {
-        if (["name", "description", "occasion", "eventDate"].some((k) => k in found)) setStep("basics");
+        if (Object.keys(found).some((k) => k !== "items")) setStep("basics");
         else if ("items" in found) setStep("items");
       }
       return;
@@ -313,7 +314,7 @@ export function ListEditor(props: ListEditorProps) {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isCreate && step !== "access") void goTo(STEPS[STEPS.indexOf(step) + 1]);
+    if (isCreate && step === "basics") void goTo("items");
     else void submit();
   };
 
@@ -333,16 +334,6 @@ export function ListEditor(props: ListEditorProps) {
           </Button>
           <h1 className="text-2xl font-semibold tracking-tight">{t.editor.editTitle}</h1>
         </div>
-
-        <section className="flex flex-col gap-4" aria-labelledby="sec-items">
-          <div>
-            <h2 id="sec-items" className="text-lg font-semibold">
-              {t.editor.stepItems}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t.editor.itemsAutoSaved}</p>
-          </div>
-          {wishList}
-        </section>
 
         <form ref={formRef} noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
           {basics}
@@ -367,6 +358,16 @@ export function ListEditor(props: ListEditorProps) {
             </p>
           </div>
         </form>
+
+        <section className="flex flex-col gap-4" aria-labelledby="sec-items">
+          <div>
+            <h2 id="sec-items" className="text-lg font-semibold">
+              {t.editor.stepItems}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t.editor.itemsAutoSaved}</p>
+          </div>
+          {wishList}
+        </section>
       </div>
     );
   }
@@ -375,7 +376,7 @@ export function ListEditor(props: ListEditorProps) {
     <form ref={formRef} noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
     <ol className="flex items-center gap-2 text-sm" aria-label="Steps">
       {STEPS.map((s, i) => {
-        const label = { basics: t.editor.stepBasics, items: t.editor.stepItems, access: t.editor.stepAccess }[s];
+        const label = { basics: t.editor.stepBasics, items: t.editor.stepItems }[s];
         const idx = STEPS.indexOf(step);
         return (
           <li key={s} className="flex flex-1 flex-col gap-1.5" aria-current={s === step ? "step" : undefined}>
@@ -388,7 +389,17 @@ export function ListEditor(props: ListEditorProps) {
       })}
     </ol>
 
-      {step === "basics" && basics}
+      {step === "basics" && (
+        <>
+          {basics}
+          <details ref={accessDetails} className="rounded-lg border bg-card">
+            <summary className="cursor-pointer p-4 text-sm font-medium">
+              {t.editor.stepAccess} · {t.access[state.accessLevel ?? "public"]}
+            </summary>
+            <div className="border-t p-4">{access}</div>
+          </details>
+        </>
+      )}
 
       {step === "items" && (
         <section className="flex flex-col gap-4" aria-labelledby="sec-items">
@@ -410,7 +421,6 @@ export function ListEditor(props: ListEditorProps) {
         </section>
       )}
 
-      {step === "access" && access}
 
       {/* Always in reach: no scrolling past a long list of wishes to continue. */}
       <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur">
@@ -421,7 +431,7 @@ export function ListEditor(props: ListEditorProps) {
         )}
         <Button type="submit" size="lg" className="flex-1 sm:flex-none" disabled={pending}>
           {pending && <Loader2Icon className="size-4 animate-spin" />}
-          {step === "access" ? t.editor.create : t.editor.next}
+          {step === "items" ? t.editor.create : t.editor.next}
         </Button>
       </div>
     </form>

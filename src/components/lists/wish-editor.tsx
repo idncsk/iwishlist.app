@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -395,6 +396,41 @@ function WishRow({
   );
 }
 
+/** Quick actions on the owner page use the same fields and validation as the list editor. */
+export function OwnerWishDialog({ listId, wish }: { listId: string; wish?: Wish & { id: string } }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const label = wish ? `${t.owner.edit}: ${wish.title}` : t.editor.addItem;
+
+  async function save(data: ParsedItem): Promise<Result> {
+    setSaving(true);
+    const result = await attempt(() => wish ? updateItem(listId, wish.id, data) : addItem(listId, data));
+    setSaving(false);
+    if (result.ok) {
+      setOpen(false);
+      toast.success(t.editor.saved);
+    }
+    return result;
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => { if (!saving) setOpen(next); }}>
+      <DialogTrigger asChild>
+        {wish ? (
+          <Button variant="ghost" size="icon" className="size-11" aria-label={label} title={label}><PencilIcon /></Button>
+        ) : (
+          <Button className="h-11"><PlusIcon /> {label}</Button>
+        )}
+      </DialogTrigger>
+      <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+        <DialogTitle className="pr-8 break-words">{label}</DialogTitle>
+        <ItemForm formKey={wish?.id ?? "new"} initial={wish} onSave={save} onCancel={() => { if (!saving) setOpen(false); }} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /**
  * The form for one wish, new or existing. Enter in any one-line field or the
  * Save button saves; Escape or Cancel closes it without saving.
@@ -414,7 +450,7 @@ function ItemForm({
   onSave: (data: ParsedItem) => Promise<Result>;
   onCancel: () => void;
   onRemove?: () => void;
-  register: Register;
+  register?: Register;
 }) {
   const { t } = useI18n();
   const start = initial ? toDraft(initial) : EMPTY;
@@ -473,8 +509,8 @@ function ItemForm({
 
   // Lets the editor save this form when the user moves on without pressing Save.
   useEffect(() => {
-    register(formKey, { dirty, commit });
-    return () => register(formKey, null);
+    register?.(formKey, { dirty, commit });
+    return () => register?.(formKey, null);
   });
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {

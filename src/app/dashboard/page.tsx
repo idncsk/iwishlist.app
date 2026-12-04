@@ -1,4 +1,4 @@
-import { CalendarIcon, GiftIcon, LockIcon, PlusIcon } from "lucide-react";
+import { CalendarIcon, ChevronRightIcon, GiftIcon, LockIcon, PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +42,12 @@ export default async function DashboardPage() {
         <EmptyState t={t} />
       ) : (
         <>
-          <ListSection lists={active} t={t} locale={locale} />
+          {active.length > 0 && (
+            <section className="grid gap-3">
+              <h2 className="text-sm font-semibold text-muted-foreground">{t.dashboard.active}</h2>
+              <ListSection lists={active} t={t} locale={locale} />
+            </section>
+          )}
           {fulfilled.length > 0 && (
             <Collapsible title={t.dashboard.fulfilled} count={fulfilled.length}>
               <ListSection lists={fulfilled} t={t} locale={locale} />
@@ -128,7 +133,7 @@ function Collapsible({ title, count, children }: { title: string; count: number;
 function ListSection({ lists, t, locale }: { lists: OwnerListSummary[]; t: Dictionary; locale: Locale }) {
   if (lists.length === 0) return null;
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="divide-y rounded-xl border bg-card">
       {lists.map((l) => {
         const Icon = l.occasion ? OCCASION_ICONS[l.occasion] : GiftIcon;
         const pct = l.total ? Math.round((l.reserved / l.total) * 100) : 0;
@@ -136,31 +141,29 @@ function ListSection({ lists, t, locale }: { lists: OwnerListSummary[]; t: Dicti
           <li key={l.id}>
             <Link
               href={`/lists/${l.id}`}
-              className="flex h-full flex-col gap-3 rounded-xl border bg-card p-4 transition hover:border-foreground/20 hover:shadow-sm focus-visible:ring-4 focus-visible:ring-ring/40 focus-visible:outline-none data-[inactive=true]:opacity-70"
-              data-inactive={l.status !== "active"}
+              className="grid grid-cols-[2.5rem_minmax(0,1fr)_1rem] items-center gap-x-3 gap-y-2 rounded-lg px-4 py-4 transition hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[2.5rem_minmax(0,1fr)_9rem_1rem]"
             >
-              <div className="flex items-start gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                  <Icon className="size-5" aria-hidden />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-medium">{l.name}</h3>
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <CalendarIcon className="size-3.5" aria-hidden />
-                    {l.eventDate ? formatDate(l.eventDate, locale) : t.dashboard.noDate}
-                    {l.accessLevel !== "public" && <LockIcon className="ml-1 size-3.5" aria-label={t.access[l.accessLevel]} />}
-                  </p>
-                </div>
-                {l.status !== "active" && <Badge variant="secondary">{t.status[l.status]}</Badge>}
-              </div>
-              <div className="mt-auto flex flex-col gap-1.5">
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {l.total ? fmt(t.dashboard.reserved, { reserved: l.reserved, total: l.total }) : fmt(t.dashboard.items, { count: 0 })}
+              <span className="flex size-10 items-center justify-center rounded-lg bg-muted">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-medium break-words">{l.name}</h3>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <CalendarIcon className="size-3.5" aria-hidden />
+                  {l.eventDate ? formatDate(l.eventDate, locale) : t.dashboard.noDate}
+                  {l.accessLevel !== "public" && <LockIcon className="size-3.5" aria-label={t.access[l.accessLevel]} />}
+                  {l.status !== "active" && <Badge variant="secondary">{t.status[l.status]}</Badge>}
                 </p>
               </div>
+              <div className="col-start-2 row-start-2 grid gap-1.5 sm:col-start-3 sm:row-start-1">
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {l.total ? fmt(t.dashboard.reserved, { reserved: l.reserved, total: l.total }) : fmt(t.dashboard.items, { count: 0 })}
+                </span>
+                <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                  <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+              <ChevronRightIcon className="col-start-3 row-start-1 size-4 text-muted-foreground sm:col-start-4" aria-hidden />
             </Link>
           </li>
         );

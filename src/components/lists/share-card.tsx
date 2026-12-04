@@ -71,80 +71,85 @@ export function ShareCard({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5" aria-labelledby="share-title">
-      <div className="flex flex-col gap-1">
-        <h2 id="share-title" className="font-semibold">
-          {t.share.title}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t.share.hint}</p>
-        {needsPassword && <p className="text-sm font-medium">{t.share.passwordReminder}</p>}
-      </div>
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline"><Share2Icon /> {t.share.shareNative}</Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+        <div className="flex flex-col gap-1">
+          <DialogTitle>
+            {t.share.title}
+          </DialogTitle>
+          <DialogDescription>{t.share.hint}</DialogDescription>
+          {needsPassword && <p className="text-sm font-medium">{t.share.passwordReminder}</p>}
+        </div>
 
-      <div className="flex items-center gap-2 rounded-lg border bg-muted/40 p-1.5 pl-3">
-        <span className="min-w-0 flex-1 truncate font-mono text-sm" title={url}>
-          {url.replace(/^https?:\/\//, "")}
-        </span>
-        <Button type="button" size="sm" variant="secondary" onClick={copy}>
-          {copied ? <CheckIcon /> : <CopyIcon />} {t.share.copy}
-        </Button>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2">
-        {native && mobile && (
-          <Button type="button" size="lg" className="h-11" onClick={nativeShare}>
-            <Share2Icon /> {t.share.shareNative}
+        <div className="flex items-center gap-2 rounded-lg border bg-muted/40 p-1.5 pl-3">
+          <span className="min-w-0 flex-1 truncate font-mono text-sm" title={url}>
+            {url.replace(/^https?:\/\//, "")}
+          </span>
+          <Button type="button" size="sm" variant="secondary" onClick={copy}>
+            {copied ? <CheckIcon /> : <CopyIcon />} {t.share.copy}
           </Button>
-        )}
-        <Button asChild size="lg" className="h-11 bg-[#1877F2] text-white hover:bg-[#166FE5]">
-          <a href={links.facebook} target="_blank" rel="noopener noreferrer">
-            <FacebookIcon className="size-4" /> {t.share.facebook}
-          </a>
-        </Button>
-      </div>
+        </div>
 
-      <div className="flex flex-wrap gap-2">
-        {mobile && (
-          <Button asChild variant="outline" size="sm">
-            <a href={links.messenger}>
-              <MessageCircleIcon /> {t.share.messenger}
+        <div className="grid gap-2 sm:grid-flow-col sm:auto-cols-fr">
+          {native && mobile && (
+            <Button type="button" size="lg" className="h-11" onClick={nativeShare}>
+              <Share2Icon /> {t.share.shareNative}
+            </Button>
+          )}
+          <Button asChild size="lg" className="h-11 bg-[#1877F2] text-white hover:bg-[#166FE5]">
+            <a href={links.facebook} target="_blank" rel="noopener noreferrer">
+              <FacebookIcon className="size-4" /> {t.share.facebook}
             </a>
           </Button>
-        )}
-        <Button asChild variant="outline" size="sm">
-          <a href={links.whatsapp} target="_blank" rel="noopener noreferrer">
-            <MessageCircleIcon /> {t.share.whatsapp}
-          </a>
-        </Button>
-        <Button asChild variant="outline" size="sm">
-          <a href={links.email}>
-            <MailIcon /> {t.share.email}
-          </a>
-        </Button>
-        <QrButton url={url} fileName={listName} />
-        {canRotate && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground"
-            title={t.share.rotateHint}
-            disabled={rotating}
-            onClick={() => {
-              if (!window.confirm(t.share.rotateConfirm)) return;
-              startRotate(async () => {
-                const res = await rotateShareCode(listId);
-                if (res.ok) {
-                  toast.success(t.share.rotated);
-                  router.refresh();
-                } else toast.error(t.common.somethingWentWrong);
-              });
-            }}
-          >
-            <RefreshCwIcon /> {t.share.rotate}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {mobile && (
+            <Button asChild variant="outline" size="sm">
+              <a href={links.messenger}>
+                <MessageCircleIcon /> {t.share.messenger}
+              </a>
+            </Button>
+          )}
+          <Button asChild variant="outline" size="sm">
+            <a href={links.whatsapp} target="_blank" rel="noopener noreferrer">
+              <MessageCircleIcon /> {t.share.whatsapp}
+            </a>
           </Button>
-        )}
-      </div>
-    </section>
+          <Button asChild variant="outline" size="sm">
+            <a href={links.email}>
+              <MailIcon /> {t.share.email}
+            </a>
+          </Button>
+          <QrButton url={url} fileName={listName} />
+          {canRotate && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              title={t.share.rotateHint}
+              disabled={rotating}
+              onClick={() => {
+                if (!window.confirm(t.share.rotateConfirm)) return;
+                startRotate(async () => {
+                  const res = await rotateShareCode(listId);
+                  if (res.ok) {
+                    toast.success(t.share.rotated);
+                    router.refresh();
+                  } else toast.error(t.common.somethingWentWrong);
+                });
+              }}
+            >
+              <RefreshCwIcon /> {t.share.rotate}
+            </Button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
